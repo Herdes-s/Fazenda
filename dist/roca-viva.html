@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <title>Roça Viva</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #1b2a1b;
+        --hud: rgba(0, 0, 0, 0.55);
+        --fg: #fff;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        font-family: system-ui, sans-serif;
+      }
+      #game {
+        position: fixed;
+        inset: 0;
+      }
+      .hud {
+        position: fixed;
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        background: var(--hud);
+        color: var(--fg);
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 0;
+      }
+      #ver {
+        left: 8px;
+      }
+      #dbg {
+        right: 8px;
+      }
+
+      #bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 calc(16px + env(safe-area-inset-right, 0px))
+          calc(14px + env(safe-area-inset-bottom, 0px))
+          calc(16px + env(safe-area-inset-left, 0px));
+        pointer-events: none;
+      }
+      #bar > * {
+        pointer-events: auto;
+      }
+      #joy {
+        position: relative;
+        flex: none;
+        width: 110px;
+        height: 110px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.14);
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        touch-action: none;
+      }
+      #stick {
+        position: absolute;
+        left: 31px;
+        top: 31px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.55);
+        pointer-events: none;
+      }
+      #act {
+        flex: none;
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.5);
+        background: rgba(217, 83, 79, 0.78);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        touch-action: manipulation;
+      }
+      #act:active {
+        transform: scale(0.94);
+      }
+
+      #inv {
+        display: flex;
+        gap: 6px;
+        padding: 6px;
+        background: rgba(0, 0, 0, 0.45);
+        border-radius: 12px;
+      }
+      .slot {
+        position: relative;
+        width: 42px;
+        height: 42px;
+        border-radius: 8px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.12);
+        font-size: 22px;
+        padding: 0;
+        color: #fff;
+        touch-action: manipulation;
+      }
+      .slot i {
+        position: absolute;
+        left: 3px;
+        top: 1px;
+        font: 10px system-ui;
+        font-style: normal;
+        opacity: 0.7;
+      }
+      .slot.on {
+        border-color: #ffd54a;
+        background: rgba(255, 213, 74, 0.3);
+        transform: translateY(-4px);
+      }
+      .slot.bagbtn {
+        margin-left: 4px;
+        border-style: dashed;
+      }
+      .slot.pend {
+        border-color: #6cf;
+        background: rgba(100, 200, 255, 0.3);
+      }
+      #bag {
+        display: none;
+        position: fixed;
+        left: 50%;
+        top: calc(50% - 24px);
+        transform: translate(-50%, -50%);
+        z-index: 6;
+        background: rgba(20, 20, 20, 0.93);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 14px;
+        padding: 10px;
+        color: #fff;
+        font-size: 12px;
+      }
+      #bag.open {
+        display: block;
+      }
+      .bt {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      #bx {
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 16px;
+      }
+      .bl {
+        opacity: 0.7;
+        margin: 6px 0 4px;
+      }
+      .bg {
+        display: grid;
+        grid-template-columns: repeat(5, 42px);
+        gap: 6px;
+      }
+      .slot img {
+        width: 28px;
+        height: 28px;
+        image-rendering: pixelated;
+        display: block;
+        margin: auto;
+      }
+      .slot b {
+        position: absolute;
+        right: 3px;
+        bottom: 1px;
+        font: bold 10px system-ui;
+        color: #fff;
+        text-shadow: 0 0 2px #000;
+      }
+
+      #rot {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9;
+        background: #111;
+        color: #fff;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 18px;
+        padding: 24px;
+      }
+      @media (orientation: portrait) and (max-width: 900px) {
+        #rot {
+          display: flex;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div class="hud" id="ver"></div>
+    <button class="hud" id="dbg">Hitbox: off</button>
+    <div id="bar">
+      <div id="joy"><div id="stick"></div></div>
+      <div id="inv"></div>
+      <button id="act">Ação</button>
+    </div>
+    <div id="bag">
+      <div class="bt"><b>Mochila</b><button id="bx">✕</button></div>
+      <div class="bl">Mãos (1-5)</div>
+      <div class="bg" id="bhand"></div>
+      <div class="bl">Guardados</div>
+      <div class="bg" id="bstore"></div>
+    </div>
+    <div id="rot">📱 Gire o celular para a horizontal</div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+    <script>
+      (() => {
+        // js/data/gameInfo.js
+        var GAME_INFO = {
+          name: "Ro\xE7a Viva",
+          version: "0.5.0",
+          engine: "Phaser 3.80.1",
+          tileSize: 32,
+          perspective: "top-down",
+          orientation: "landscape",
+          controls: {
+            mobile:
+              "Joystick (esquerda), invent\xE1rio (centro), bot\xE3o de a\xE7\xE3o (direita)",
+            desktop:
+              "WASD/setas, 1-5 seleciona item, Espa\xE7o ou E = a\xE7\xE3o",
+          },
+          inventory: {
+            handSlots: 5,
+            bagSlots: 10,
+            // slots 1-5 = mãos; mochila guarda +10
+            items: [
+              // itens iniciais nas mãos
+              { id: "pickaxe", name: "Picareta", icon: "\u26CF\uFE0F" },
+              { id: "axe", name: "Machado", icon: "\u{1FA93}" },
+              { id: "watering", name: "Regador", icon: "\u{1F4A7}" },
+              { id: "corn_seed", name: "Semente de milho", icon: "\u{1F33D}" },
+              { id: "hoe", name: "Enxada", icon: "\u{1FA8F}" },
+            ],
+          },
+          player: {
+            speed: 90,
+            // px/s
+            frame: { w: 32, h: 32 },
+            hitbox: { w: 14, h: 10, offsetX: 9, offsetY: 20 },
+            // só os pés colidem
+            directions: ["down", "side", "up"],
+            // side é espelhado para esquerda
+            framesPerDirection: 3,
+            // 0 parado, 1 e 2 caminhada
+          },
+          tiles: {
+            grass: { variants: 3, solid: false },
+            road: { solid: false },
+            tilled: { solid: false, from: "grass", tool: "hoe" },
+            fence_h: { solid: true, hitbox: { w: 32, h: 14, offsetY: 9 } },
+            fence_v: { solid: true, hitbox: { w: 12, h: 32, offsetX: 10 } },
+          },
+          world: {
+            cols: 40,
+            rows: 30,
+            // em tiles
+            spawn: { x: 20, y: 12 },
+            roads: [
+              { x: 0, y: 14, w: 40, h: 2 },
+              { x: 19, y: 0, w: 2, h: 30 },
+            ],
+            // linhas de cerca em tiles: [x1, y1, x2, y2]
+            fences: [
+              [4, 4, 13, 4],
+              [4, 4, 4, 10],
+              [13, 4, 13, 10],
+              [4, 10, 7, 10],
+              [10, 10, 13, 10],
+              // curral 1 (portão em x=8..9)
+              [26, 18, 35, 18],
+              [26, 18, 26, 25],
+              [35, 18, 35, 25],
+              [26, 25, 29, 25],
+              [32, 25, 35, 25],
+              // curral 2 (portão em x=30..31)
+            ],
+          },
+          startBag: [{ id: "shovel", name: "P\xE1" }],
+          // itens iniciais na mochila
+          animals: {
+            speed: { chicken: 20, cow: 14 },
+            // px/s ao andar
+            states: ["idle", "walk", "eat", "poop"],
+            // depois de comer, 40% de chance de fazer cocô
+            list: [
+              { kind: "chicken", tex: "chicken", x: 6, y: 6 },
+              { kind: "chicken", tex: "chicken2", x: 10, y: 8 },
+              { kind: "cow", tex: "cow", x: 29, y: 21 },
+              { kind: "cow", tex: "cow2", x: 32, y: 22 },
+            ],
+          },
+          changelog: [
+            {
+              version: "0.5.0",
+              date: "2026-12-02",
+              added: [
+                "Projeto componentizado: index.html, css/ (4 arquivos) e js/ em m\xF3dulos ES (data, core, sprites, systems, ui, scenes)",
+                "Jogo batizado de Ro\xE7a Viva",
+                "Build opcional em arquivo \xFAnico (tools/build-single.mjs)",
+              ],
+            },
+            {
+              version: "0.4.0",
+              date: "2026-12-01",
+              added: [
+                "\xCDcones de todos os itens e da mochila em pixel art (drawIcon); o campo icon dos itens \xE9 legado",
+                "Novo item: P\xE1 (come\xE7a na mochila). Coleta o coc\xF4 \xE0 frente do player e vira o item Esterco (empilha)",
+                "2 galinhas e 2 vacas com IA: andam, param, comem e fazem coc\xF4; colidem com cercas e com o player",
+                "Curral 2 ganhou port\xE3o (x=30..31)",
+              ],
+            },
+            {
+              version: "0.3.0",
+              date: "2026-12-01",
+              added: [
+                "6\xBA slot do invent\xE1rio abre a mochila: 5 slots da m\xE3o + 10 para guardar (toque em um item e depois em outro slot para trocar)",
+                "Novo item: Enxada; \u201CSementes\u201D virou \u201CSemente de milho\u201D",
+                "Enxada transforma a grama \xE0 frente do player em terra arada (cerca e estrada n\xE3o aram)",
+                "Contorno branco mostra o tile alvo da a\xE7\xE3o",
+              ],
+            },
+            {
+              version: "0.2.0",
+              date: "2026-12-01",
+              added: [
+                "Jogo em modo horizontal (aviso para girar o celular)",
+                "Faixa inferior: joystick, invent\xE1rio de 5 espa\xE7os e bot\xE3o redondo de a\xE7\xE3o",
+                "Sele\xE7\xE3o de item no invent\xE1rio; item aparece na m\xE3o do player",
+                'Bot\xE3o de a\xE7\xE3o (por enquanto s\xF3 mostra "Usou <item>"); atalhos 1-5 e Espa\xE7o/E no teclado',
+              ],
+            },
+            {
+              version: "0.1.0",
+              date: "2026-12-01",
+              added: [
+                "Base do projeto com Phaser, mundo plano de 40x30 tiles (32px)",
+                "Joystick virtual (touch) e teclado (WASD/setas)",
+                "Player com sprite 32x32, 3 dire\xE7\xF5es e anima\xE7\xE3o de caminhada",
+                "Colis\xE3o: hitbox nos p\xE9s do player contra cercas",
+                "Tiles: grama (3 varia\xE7\xF5es), estrada, cerca horizontal e vertical",
+                "Bot\xE3o de debug para exibir hitboxes",
+                "Ordena\xE7\xE3o de profundidade (player passa atr\xE1s/na frente da cerca)",
+              ],
+            },
+          ],
+        };
+
+        // js/core/utils.js
+        var T = GAME_INFO.tileSize;
+        var W = GAME_INFO.world.cols * T;
+        var H = GAME_INFO.world.rows * T;
+        var rng = (s) => () =>
+          (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+        var facing = (p) =>
+          p.dir === "side"
+            ? [p.flipX ? -1 : 1, 0]
+            : p.dir === "down"
+              ? [0, 1]
+              : [0, -1];
+
+        // js/sprites/tiles.js
+        function drawGrass(c, seed) {
+          const r = rng(seed);
+          c.fillStyle = "#5fa33f";
+          c.fillRect(0, 0, T, T);
+          for (let i = 0; i < 22; i++) {
+            c.fillStyle = r() > 0.5 ? "#52913a" : "#6db448";
+            c.fillRect((r() * 30) | 0, (r() * 30) | 0, 2, 2);
+          }
+          for (let i = 0; i < 3; i++) {
+            const x = 3 + ((r() * 24) | 0),
+              y = 4 + ((r() * 22) | 0);
+            c.fillStyle = "#4a8734";
+            c.fillRect(x, y, 1, 3);
+            c.fillRect(x + 2, y + 1, 1, 2);
+            c.fillRect(x - 2, y + 1, 1, 2);
+          }
+        }
+        function drawRoad(c) {
+          const r = rng(77);
+          c.fillStyle = "#b99b6b";
+          c.fillRect(0, 0, T, T);
+          for (let i = 0; i < 30; i++) {
+            c.fillStyle = r() > 0.5 ? "#a58759" : "#cdb283";
+            c.fillRect((r() * 30) | 0, (r() * 30) | 0, 2, 1);
+          }
+          for (let i = 0; i < 5; i++) {
+            c.fillStyle = "#8c7350";
+            c.fillRect((r() * 28) | 0, (r() * 28) | 0, 3, 2);
+          }
+        }
+        function drawTilled(c) {
+          const r = rng(33);
+          c.fillStyle = "#7a5230";
+          c.fillRect(0, 0, T, T);
+          for (let y = 4; y < T; y += 8) {
+            c.fillStyle = "#5e3d22";
+            c.fillRect(0, y, T, 3);
+            c.fillStyle = "#8f6238";
+            c.fillRect(0, y - 2, T, 1);
+          }
+          for (let i = 0; i < 14; i++) {
+            c.fillStyle = r() > 0.5 ? "#6a4527" : "#946a40";
+            c.fillRect((r() * 30) | 0, (r() * 30) | 0, 2, 1);
+          }
+        }
+        function drawFenceH(c) {
+          c.fillStyle = "#8a5a2b";
+          c.fillRect(0, 12, T, 4);
+          c.fillRect(0, 19, T, 4);
+          c.fillStyle = "#b57c3e";
+          c.fillRect(0, 12, T, 1);
+          c.fillRect(0, 19, T, 1);
+          c.fillStyle = "#6e4a22";
+          c.fillRect(13, 8, 6, 19);
+          c.fillStyle = "#a8743a";
+          c.fillRect(14, 8, 3, 19);
+        }
+        function drawFenceV(c) {
+          c.fillStyle = "#6e4a22";
+          c.fillRect(13, 0, 6, T);
+          c.fillStyle = "#a8743a";
+          c.fillRect(14, 0, 3, T);
+          c.fillStyle = "#8a5a2b";
+          c.fillRect(9, 9, 14, 4);
+          c.fillRect(9, 20, 14, 4);
+          c.fillStyle = "#b57c3e";
+          c.fillRect(9, 9, 14, 1);
+          c.fillRect(9, 20, 14, 1);
+        }
+
+        // js/sprites/player.js
+        function drawPlayer(c, ox, oy, dir, f) {
+          const r = (x, y, w, h, col) => {
+            c.fillStyle = col;
+            c.fillRect(ox + x, oy + y, w, h);
+          };
+          const s = f === 1 ? 1 : f === 2 ? -1 : 0;
+          const skin = "#f1c9a0",
+            shirt = "#d9534f",
+            pants = "#3b66b0",
+            boot = "#4a2f1a",
+            hair = "#5b3a1e",
+            straw = "#e3c26b";
+          r(9, 27, 14, 3, "rgba(0,0,0,.28)");
+          if (dir === "side") {
+            r(14 + s * 2, 22, 4, 6, "#2f538f");
+            r(14 - s * 2, 22, 4, 6, pants);
+            r(14 + s * 2, 27, 5, 2, boot);
+            r(14 - s * 2, 27, 5, 2, boot);
+            r(12, 13, 9, 10, shirt);
+            r(12, 18, 9, 5, pants);
+            r(14 - s * 2, 14, 4, 7, "#c0443f");
+            r(14 - s * 2, 20, 4, 2, skin);
+            r(11, 5, 10, 8, skin);
+            r(10, 6, 5, 5, hair);
+            r(19, 8, 2, 2, "#222");
+          } else {
+            r(12, 22, 4, 6 - (s > 0 ? 1 : 0), pants);
+            r(17, 22, 4, 6 - (s < 0 ? 1 : 0), pants);
+            r(12, 27 - (s > 0 ? 1 : 0), 4, 2, boot);
+            r(17, 27 - (s < 0 ? 1 : 0), 4, 2, boot);
+            r(11, 13, 10, 10, shirt);
+            r(12, 18, 8, 5, pants);
+            r(8, 14 + (s > 0 ? 1 : 0), 3, 7, shirt);
+            r(21, 14 + (s < 0 ? 1 : 0), 3, 7, shirt);
+            r(8, 20 + (s > 0 ? 1 : 0), 3, 2, skin);
+            r(21, 20 + (s < 0 ? 1 : 0), 3, 2, skin);
+            r(11, 5, 10, 8, skin);
+            if (dir === "down") {
+              r(10, 6, 2, 4, hair);
+              r(20, 6, 2, 4, hair);
+              r(13, 9, 2, 2, "#222");
+              r(18, 9, 2, 2, "#222");
+            } else {
+              r(11, 5, 10, 7, hair);
+            }
+          }
+          r(11, 0, 10, 4, straw);
+          r(8, 4, 16, 2, straw);
+          r(11, 3, 10, 1, "#b5532f");
+        }
+
+        // js/sprites/icons.js
+        function drawIcon(c, id) {
+          const R = (x, y, w, h, k) => {
+            c.fillStyle = k;
+            c.fillRect(x, y, w, h);
+          };
+          const handle = (x0, y0, n) => {
+            for (let i = 0; i < n; i++) {
+              R(x0 + i, y0 - i, 2, 1, "#8a5a2b");
+              R(x0 + i, y0 - i + 1, 1, 1, "#6e4a22");
+            }
+          };
+          const G = "#aab4bd",
+            L = "#e3e9ee",
+            D = "#6c7782";
+          if (id === "pickaxe") {
+            handle(2, 14, 11);
+            R(6, 2, 9, 2, G);
+            R(5, 3, 2, 4, G);
+            R(14, 3, 2, 4, G);
+            R(7, 2, 6, 1, L);
+            R(5, 6, 1, 1, D);
+            R(15, 6, 1, 1, D);
+          } else if (id === "axe") {
+            handle(2, 14, 11);
+            R(7, 3, 7, 5, G);
+            R(13, 2, 2, 7, L);
+            R(7, 3, 1, 5, D);
+            R(8, 7, 5, 1, D);
+          } else if (id === "hoe") {
+            handle(2, 14, 11);
+            R(8, 1, 7, 2, G);
+            R(8, 1, 2, 6, G);
+            R(9, 1, 5, 1, L);
+            R(8, 6, 2, 1, D);
+          } else if (id === "shovel") {
+            handle(5, 11, 8);
+            R(1, 10, 6, 5, G);
+            R(2, 10, 4, 1, L);
+            R(2, 14, 4, 1, D);
+            R(11, 2, 5, 2, "#8a5a2b");
+          } else if (id === "watering") {
+            R(2, 5, 6, 1, "#2f6aa8");
+            R(2, 5, 1, 5, "#2f6aa8");
+            R(3, 7, 8, 7, "#4a8fd9");
+            R(3, 7, 8, 1, "#8fc4f5");
+            R(3, 13, 8, 1, "#2f6aa8");
+            R(11, 10, 2, 1, "#4a8fd9");
+            R(12, 9, 2, 1, "#4a8fd9");
+            R(13, 7, 2, 2, "#4a8fd9");
+            R(14, 5, 2, 3, "#2f6aa8");
+            R(15, 9, 1, 1, "#8fc4f5");
+          } else if (id === "corn_seed") {
+            R(3, 2, 10, 13, "#efe2b0");
+            R(3, 2, 10, 2, "#c9a85c");
+            R(5, 9, 2, 4, "#4a9a3a");
+            R(9, 9, 2, 4, "#4a9a3a");
+            R(6, 5, 4, 7, "#f2c230");
+            R(7, 6, 1, 1, "#d89a10");
+            R(9, 8, 1, 1, "#d89a10");
+            R(7, 10, 1, 1, "#d89a10");
+          } else if (id === "manure") {
+            R(4, 12, 8, 2, "#4a2f17");
+            R(4, 10, 8, 3, "#6b4423");
+            R(5, 7, 6, 3, "#6b4423");
+            R(6, 5, 4, 3, "#7a5230");
+            R(7, 3, 2, 2, "#7a5230");
+            R(6, 6, 1, 1, "#946a40");
+            R(5, 9, 1, 1, "#946a40");
+          } else if (id === "bag") {
+            R(6, 1, 4, 2, "#7a3a1f");
+            R(3, 3, 10, 12, "#b5532f");
+            R(3, 3, 10, 5, "#d0693a");
+            R(7, 6, 2, 3, "#e3c26b");
+            R(4, 10, 3, 4, "#8f3f20");
+            R(9, 10, 3, 4, "#8f3f20");
+          }
+        }
+        var ICON_IDS = [
+          "pickaxe",
+          "axe",
+          "hoe",
+          "shovel",
+          "watering",
+          "corn_seed",
+          "manure",
+          "bag",
+        ];
+        var ICONS = {};
+        ICON_IDS.forEach((id) => {
+          const cv = document.createElement("canvas");
+          cv.width = cv.height = 16;
+          drawIcon(cv.getContext("2d"), id);
+          ICONS[id] = cv.toDataURL();
+        });
+
+        // js/sprites/animals.js
+        function drawChicken(c, ox, f, col) {
+          const R = (x, y, w, h, k) => {
+            c.fillStyle = k;
+            c.fillRect(ox + x, y, w, h);
+          };
+          const eat = f === 3,
+            s = f === 1 ? 1 : f === 2 ? -1 : 0,
+            or = "#e8a020",
+            red = "#d33";
+          R(4, 14, 9, 1, "rgba(0,0,0,.25)");
+          R(5 + s, 11, 1, 3, or);
+          R(8 - s, 11, 1, 3, or);
+          R(3, 6, 8, 6, col);
+          R(1, 4, 3, 5, col);
+          R(1, 4, 1, 5, "rgba(0,0,0,.15)");
+          R(5, 8, 4, 3, "rgba(0,0,0,.15)");
+          if (!eat) {
+            R(10, 3, 4, 4, col);
+            R(11, 2, 2, 1, red);
+            R(14, 5, 2, 1, or);
+            R(12, 4, 1, 1, "#111");
+            R(13, 7, 1, 1, red);
+          } else {
+            R(10, 8, 4, 4, col);
+            R(11, 7, 2, 1, red);
+            R(13, 12, 1, 2, or);
+            R(12, 9, 1, 1, "#111");
+          }
+        }
+        function drawCow(c, ox, f, spot) {
+          const R = (x, y, w, h, k) => {
+            c.fillStyle = k;
+            c.fillRect(ox + x, y, w, h);
+          };
+          const eat = f === 3,
+            s = f === 1 ? 1 : f === 2 ? -1 : 0,
+            W2 = "#f4f0e8",
+            Sh = "#d9d4c8",
+            pink = "#e8a0a0";
+          R(5, 27, 24, 2, "rgba(0,0,0,.25)");
+          [8, 12, 19, 23].forEach((x, i) => {
+            const up = (i % 2 === 0 ? s : -s) > 0 ? 1 : 0;
+            R(x, 19, 3, 7 - up, W2);
+            R(x, 25 - up, 3, 2, "#3a2a20");
+          });
+          R(5, 9, 20, 11, W2);
+          R(5, 17, 20, 3, Sh);
+          R(8, 10, 6, 5, spot);
+          R(17, 12, 5, 5, spot);
+          R(3, 10, 2, 9, spot);
+          R(14, 19, 5, 2, pink);
+          const hy = eat ? 16 : 7;
+          R(22, 9, 4, hy - 4, W2);
+          R(24, hy, 8, 8, W2);
+          R(28, hy + 4, 4, 4, pink);
+          R(27, hy + 2, 1, 2, "#111");
+          R(25, hy - 2, 2, 3, "#e8d9a8");
+          R(23, hy + 1, 2, 2, spot);
+        }
+
+        // js/systems/textures.js
+        function makeTex(scene, key, w, h, fn) {
+          const t = scene.textures.createCanvas(key, w, h);
+          fn(t.getContext());
+          t.refresh();
+          return t;
+        }
+        function animalSheet(scene, key, w, h, fn) {
+          const t = makeTex(scene, key, w * 4, h, (c) => {
+            for (let f = 0; f < 4; f++) fn(c, f * w, f);
+          });
+          for (let f = 0; f < 4; f++) t.add(f, 0, f * w, 0, w, h);
+          scene.anims.create({
+            key: key + "-walk",
+            frames: [1, 0, 2, 0].map((f) => ({ key, frame: f })),
+            frameRate: 5,
+            repeat: -1,
+          });
+          scene.anims.create({
+            key: key + "-eat",
+            frames: [3, 0].map((f) => ({ key, frame: f })),
+            frameRate: 2,
+            repeat: -1,
+          });
+        }
+        function playerSheet(scene) {
+          const P = GAME_INFO.player,
+            dirs = P.directions,
+            fpd = P.framesPerDirection;
+          const sheet = makeTex(
+            scene,
+            "player",
+            T * fpd,
+            T * dirs.length,
+            (c) =>
+              dirs.forEach((d, row) => {
+                for (let f = 0; f < fpd; f++)
+                  drawPlayer(c, f * T, row * T, d, f);
+              }),
+          );
+          dirs.forEach((d, row) => {
+            for (let f = 0; f < fpd; f++)
+              sheet.add(row * fpd + f, 0, f * T, row * T, T, T);
+          });
+          dirs.forEach((d, row) =>
+            scene.anims.create({
+              key: "walk-" + d,
+              frameRate: 8,
+              repeat: -1,
+              frames: [1, 0, 2, 0].map((f) => ({
+                key: "player",
+                frame: row * fpd + f,
+              })),
+            }),
+          );
+        }
+        function createTextures(scene) {
+          makeTex(scene, "pixel", 1, 1, (c) => {
+            c.fillStyle = "#fff";
+            c.fillRect(0, 0, 1, 1);
+          });
+          for (let i = 0; i < 3; i++)
+            makeTex(scene, "grass" + i, T, T, (c) => drawGrass(c, 11 + i * 17));
+          makeTex(scene, "road", T, T, drawRoad);
+          makeTex(scene, "tilled", T, T, drawTilled);
+          makeTex(scene, "fence_h", T, T, drawFenceH);
+          makeTex(scene, "fence_v", T, T, drawFenceV);
+          ICON_IDS.forEach((id) =>
+            makeTex(scene, "icon_" + id, 16, 16, (c) => drawIcon(c, id)),
+          );
+          animalSheet(scene, "chicken", 16, 16, (c, ox, f) =>
+            drawChicken(c, ox, f, "#f5f5f0"),
+          );
+          animalSheet(scene, "chicken2", 16, 16, (c, ox, f) =>
+            drawChicken(c, ox, f, "#b9703a"),
+          );
+          animalSheet(scene, "cow", 32, 32, (c, ox, f) =>
+            drawCow(c, ox, f, "#2b2b2b"),
+          );
+          animalSheet(scene, "cow2", 32, 32, (c, ox, f) =>
+            drawCow(c, ox, f, "#8a5a2b"),
+          );
+          playerSheet(scene);
+        }
+
+        // js/systems/world.js
+        function buildGround(scene) {
+          const world = GAME_INFO.world,
+            road = /* @__PURE__ */ new Set();
+          world.roads.forEach((a) => {
+            for (let y = a.y; y < a.y + a.h; y++)
+              for (let x = a.x; x < a.x + a.w; x++) road.add(x + "," + y);
+          });
+          const hr = rng(5),
+            kind = [],
+            tileImg = [];
+          for (let y = 0; y < world.rows; y++) {
+            kind[y] = [];
+            tileImg[y] = [];
+            for (let x = 0; x < world.cols; x++) {
+              const isRoad = road.has(x + "," + y);
+              const k = isRoad
+                ? "road"
+                : "grass" + (hr() < 0.72 ? 0 : hr() < 0.5 ? 1 : 2);
+              kind[y][x] = isRoad ? "road" : "grass";
+              tileImg[y][x] = scene.add
+                .image(x * T, y * T, k)
+                .setOrigin(0)
+                .setDepth(0);
+            }
+          }
+          return { kind, tileImg };
+        }
+        function buildFences(scene, kind) {
+          const th = GAME_INFO.tiles,
+            blockers = scene.physics.add.staticGroup();
+          const block = (x, y, w, h) =>
+            blockers
+              .create(x + w / 2, y + h / 2, "pixel")
+              .setDisplaySize(w, h)
+              .setVisible(false)
+              .refreshBody();
+          GAME_INFO.world.fences.forEach(([x1, y1, x2, y2]) => {
+            const horiz = y1 === y2;
+            for (let x = x1; x <= x2; x++)
+              for (let y = y1; y <= y2; y++) {
+                const px = x * T,
+                  py = y * T;
+                kind[y][x] = "fence";
+                if (horiz) {
+                  const h = th.fence_h.hitbox;
+                  scene.add
+                    .image(px, py, "fence_h")
+                    .setOrigin(0)
+                    .setDepth(py + h.offsetY + h.h);
+                  block(px, py + h.offsetY, h.w, h.h);
+                } else {
+                  const h = th.fence_v.hitbox;
+                  scene.add
+                    .image(px, py, "fence_v")
+                    .setOrigin(0)
+                    .setDepth(py + T);
+                  block(px + h.offsetX, py, h.w, h.h);
+                }
+              }
+          });
+          return blockers;
+        }
+        function buildWorld(scene) {
+          scene.physics.world.setBounds(0, 0, W, H);
+          const { kind, tileImg } = buildGround(scene);
+          const blockers = buildFences(scene, kind);
+          return { kind, tileImg, blockers };
+        }
+
+        // js/core/state.js
+        var joy = { x: 0, y: 0 };
+        var { inventory, startBag } = GAME_INFO;
+        var ui = {
+          sel: -1,
+          onAction: null,
+          // definido por systems/farming.js
+          select: null,
+          // definidos por ui/inventory.js
+          render: null,
+          give: null,
+          inv: [
+            ...inventory.items,
+            ...startBag,
+            ...Array(inventory.bagSlots - startBag.length).fill(null),
+          ],
+        };
+
+        // js/systems/player.js
+        function createPlayer(scene, blockers) {
+          const P = GAME_INFO.player,
+            hb = P.hitbox,
+            sp = GAME_INFO.world.spawn;
+          const p = scene.physics.add.sprite(
+            sp.x * T + T / 2,
+            sp.y * T,
+            "player",
+            0,
+          );
+          p.body.setSize(hb.w, hb.h).setOffset(hb.offsetX, hb.offsetY);
+          p.setCollideWorldBounds(true);
+          scene.physics.add.collider(p, blockers);
+          p.dir = "down";
+          p.keys = scene.input.keyboard.createCursorKeys();
+          p.wasd = scene.input.keyboard.addKeys("W,A,S,D");
+          return p;
+        }
+        function updatePlayer(p) {
+          const P = GAME_INFO.player,
+            k = p.keys,
+            w = p.wasd;
+          let vx = joy.x,
+            vy = joy.y;
+          if (!vx && !vy) {
+            vx =
+              (k.right.isDown || w.D.isDown ? 1 : 0) -
+              (k.left.isDown || w.A.isDown ? 1 : 0);
+            vy =
+              (k.down.isDown || w.S.isDown ? 1 : 0) -
+              (k.up.isDown || w.W.isDown ? 1 : 0);
+          }
+          const len = Math.hypot(vx, vy);
+          if (len > 1) {
+            vx /= len;
+            vy /= len;
+          }
+          p.setVelocity(vx * P.speed, vy * P.speed);
+          if (len > 0.15) {
+            if (Math.abs(vx) > Math.abs(vy)) {
+              p.dir = "side";
+              p.setFlipX(vx < 0);
+            } else p.dir = vy > 0 ? "down" : "up";
+            p.anims.play("walk-" + p.dir, true);
+          } else {
+            p.setVelocity(0, 0);
+            p.anims.stop();
+            p.setFrame(P.directions.indexOf(p.dir) * P.framesPerDirection);
+          }
+          p.setDepth(p.body.bottom);
+        }
+
+        // js/systems/animals.js
+        var HITBOX = { cow: [18, 8, 7, 19], chicken: [8, 4, 4, 11] };
+        var rand = (lo, hi) => lo + Math.random() * (hi - lo);
+        var Animals = class {
+          constructor(scene, blockers, player) {
+            this.scene = scene;
+            this.poops = [];
+            this.group = scene.physics.add.group();
+            GAME_INFO.animals.list.forEach((d) => this.spawn(d));
+            scene.physics.add.collider(this.group, blockers);
+            scene.physics.add.collider(this.group, this.group);
+            scene.physics.add.collider(player, this.group);
+          }
+          spawn(d) {
+            const a = this.group.create(
+              d.x * T + T / 2,
+              d.y * T + T / 2,
+              d.tex,
+              0,
+            );
+            const [bw, bh, bx, by] = HITBOX[d.kind];
+            a.body.setSize(bw, bh).setOffset(bx, by);
+            a.setCollideWorldBounds(true);
+            a.kind = d.kind;
+            a.tex = d.tex;
+            a.ai = "idle";
+            a.t = rand(500, 2e3);
+          }
+          update(dt) {
+            this.group.getChildren().forEach((a) => {
+              a.t -= dt;
+              if (a.t <= 0) this.nextState(a);
+              a.setDepth(a.body.bottom);
+            });
+          }
+          nextState(a) {
+            const sp = GAME_INFO.animals.speed[a.kind];
+            a.setVelocity(0, 0);
+            if (a.ai === "eat" && Math.random() < 0.4) {
+              a.ai = "poop";
+              a.t = 900;
+              a.anims.stop();
+              a.setFrame(0);
+              this.scene.tweens.add({
+                targets: a,
+                angle: -5,
+                duration: 120,
+                yoyo: true,
+                repeat: 3,
+              });
+              return;
+            }
+            if (a.ai === "poop") this.dropPoop(a);
+            const r = Math.random();
+            if (r < 0.5) {
+              const ang = Math.random() * 6.283,
+                vx = Math.cos(ang) * sp;
+              a.ai = "walk";
+              a.t = rand(1500, 4e3);
+              a.setVelocity(vx, Math.sin(ang) * sp);
+              a.setFlipX(vx < 0);
+              a.anims.play(a.tex + "-walk", true);
+            } else if (r < 0.8) {
+              a.ai = "eat";
+              a.t = rand(2e3, 4e3);
+              a.anims.play(a.tex + "-eat", true);
+            } else {
+              a.ai = "idle";
+              a.t = rand(800, 2e3);
+              a.anims.stop();
+              a.setFrame(0);
+            }
+          }
+          dropPoop(a) {
+            if (this.poops.length >= 20) return;
+            const x = a.x + (a.flipX ? 1 : -1) * (a.kind === "cow" ? 12 : 5),
+              y = a.body.bottom - 1;
+            const s = this.scene.add
+              .image(x, y, "icon_manure")
+              .setScale(0.4)
+              .setDepth(y);
+            this.scene.tweens.add({ targets: s, scale: 0.75, duration: 200 });
+            this.poops.push(s);
+          }
+          /** Índice do cocô mais próximo de (x, y) dentro do raio, ou -1. */
+          nearestPoop(x, y, max = 30) {
+            let best = -1,
+              bd = max;
+            this.poops.forEach((s, i) => {
+              const d = Math.hypot(s.x - x, s.y - y);
+              if (d < bd) {
+                bd = d;
+                best = i;
+              }
+            });
+            return best;
+          }
+          removePoop(i) {
+            this.poops.splice(i, 1)[0].destroy();
+          }
+        };
+
+        // js/systems/hand.js
+        var Hand = class {
+          constructor(scene) {
+            this.scene = scene;
+            this.img = scene.add
+              .image(0, 0, "pixel")
+              .setScale(0.75)
+              .setVisible(false);
+            this.cursor = scene.add
+              .rectangle(0, 0, T, T)
+              .setOrigin(0)
+              .setStrokeStyle(1, 16777215, 0.7)
+              .setDepth(1);
+          }
+          swing() {
+            this.scene.tweens.add({
+              targets: this.img,
+              angle: 60,
+              duration: 100,
+              yoyo: true,
+            });
+          }
+          update(p, target) {
+            const it = ui.inv[ui.sel],
+              f = facing(p);
+            const hx = p.dir === "side" ? 7 * f[0] : p.dir === "down" ? 6 : -7;
+            if (it) this.img.setTexture("icon_" + it.id);
+            this.img
+              .setVisible(!!it)
+              .setPosition(p.x + hx, p.y + 5)
+              .setDepth(p.depth + (p.dir === "up" ? -0.1 : 0.1));
+            this.cursor
+              .setVisible(!!it)
+              .setPosition(target.x * T, target.y * T);
+          }
+        };
+
+        // js/systems/farming.js
+        var Farming = class {
+          constructor(scene, player, world, animals) {
+            this.scene = scene;
+            this.p = player;
+            this.world = world;
+            this.animals = animals;
+            this.hand = new Hand(scene);
+            ui.onAction = () => this.act();
+            scene.input.keyboard.on("keydown", (e) => {
+              if (e.key >= "1" && e.key <= "5") ui.select(+e.key - 1);
+              if (e.code === "Space" || e.code === "KeyE") this.act();
+            });
+          }
+          /** Tile (x, y) logo à frente do player. */
+          target() {
+            const b = this.p.body,
+              d = facing(this.p);
+            return {
+              x: Math.floor((b.center.x + d[0] * 18) / T),
+              y: Math.floor((b.center.y + d[1] * 18) / T),
+            };
+          }
+          till() {
+            const { x, y } = this.target(),
+              { kind, tileImg } = this.world;
+            if (kind[y] && kind[y][x] === "grass") {
+              kind[y][x] = "tilled";
+              tileImg[y][x].setTexture("tilled");
+            }
+          }
+          collect() {
+            const b = this.p.body,
+              d = facing(this.p);
+            const i = this.animals.nearestPoop(
+              b.center.x + d[0] * 14,
+              b.center.y + d[1] * 14,
+            );
+            if (i < 0) return "Nada para coletar";
+            if (!ui.give("manure", "Esterco")) return "Mochila cheia";
+            this.animals.removePoop(i);
+            return "+1 Esterco";
+          }
+          say(msg) {
+            const t = this.scene.add
+              .text(this.p.x, this.p.y - 26, msg, {
+                fontSize: "9px",
+                color: "#fff",
+                backgroundColor: "rgba(0,0,0,.55)",
+                padding: { x: 3, y: 1 },
+                resolution: 2,
+              })
+              .setOrigin(0.5)
+              .setDepth(1e5);
+            this.scene.tweens.add({
+              targets: t,
+              y: t.y - 14,
+              alpha: 0,
+              duration: 700,
+              onComplete: () => t.destroy(),
+            });
+          }
+          act() {
+            const it = ui.inv[ui.sel];
+            let msg = it ? "Usou " + it.name : "M\xE3o vazia";
+            if (it && it.id === "shovel") msg = this.collect();
+            if (it && it.id === "hoe") this.till();
+            if (it) this.hand.swing();
+            this.say(msg);
+          }
+          update() {
+            this.hand.update(this.p, this.target());
+          }
+        };
+
+        // js/systems/camera.js
+        function setupCamera(scene, target) {
+          const cam = scene.cameras.main;
+          cam.setBounds(0, 0, W, H).startFollow(target, true, 0.15, 0.15);
+          const fit = () => {
+            const m = Math.min(scene.scale.width, scene.scale.height);
+            cam.setZoom(m < 520 ? 1.5 : Math.min(3, Math.floor(m / 260)));
+          };
+          fit();
+          scene.scale.on("resize", fit);
+        }
+
+        // js/ui/debug.js
+        function setupDebug(scene) {
+          const btn = document.getElementById("dbg"),
+            dbg = scene.physics.world.createDebugGraphic();
+          dbg.setDepth(99999);
+          let on = false;
+          const apply = () => {
+            scene.physics.world.drawDebug = on;
+            dbg.setVisible(on);
+            if (!on) dbg.clear();
+            btn.textContent = "Hitbox: " + (on ? "on" : "off");
+          };
+          apply();
+          btn.onclick = () => {
+            on = !on;
+            apply();
+          };
+        }
+
+        // js/scenes/MainScene.js
+        var MainScene = class extends Phaser.Scene {
+          create() {
+            createTextures(this);
+            const world = buildWorld(this);
+            this.player = createPlayer(this, world.blockers);
+            this.animals = new Animals(this, world.blockers, this.player);
+            this.farming = new Farming(this, this.player, world, this.animals);
+            setupCamera(this, this.player);
+            setupDebug(this);
+          }
+          update(_, dt) {
+            this.animals.update(dt);
+            updatePlayer(this.player);
+            this.farming.update();
+          }
+        };
+
+        // js/ui/hud.js
+        function initHud() {
+          document.getElementById("ver").textContent =
+            GAME_INFO.name + " v" + GAME_INFO.version;
+          addEventListener(
+            "pointerdown",
+            () => {
+              try {
+                document.documentElement
+                  .requestFullscreen()
+                  .then(() => screen.orientation.lock("landscape"))
+                  .catch(() => {});
+              } catch (e) {}
+            },
+            { once: true },
+          );
+        }
+
+        // js/ui/joystick.js
+        function initJoystick() {
+          const base = document.getElementById("joy"),
+            stick = document.getElementById("stick");
+          let id = null;
+          const move = (e) => {
+            const b = base.getBoundingClientRect(),
+              r = b.width / 2;
+            let dx = e.clientX - (b.left + r),
+              dy = e.clientY - (b.top + r);
+            const d = Math.hypot(dx, dy);
+            if (d > r) {
+              dx *= r / d;
+              dy *= r / d;
+            }
+            joy.x = dx / r;
+            joy.y = dy / r;
+            stick.style.transform = "translate(" + dx + "px," + dy + "px)";
+          };
+          const end = () => {
+            id = null;
+            joy.x = joy.y = 0;
+            stick.style.transform = "";
+          };
+          base.addEventListener("pointerdown", (e) => {
+            id = e.pointerId;
+            base.setPointerCapture(id);
+            move(e);
+          });
+          base.addEventListener("pointermove", (e) => {
+            if (e.pointerId === id) move(e);
+          });
+          base.addEventListener("pointerup", end);
+          base.addEventListener("pointercancel", end);
+        }
+
+        // js/ui/inventory.js
+        function initInventory() {
+          const HS = GAME_INFO.inventory.handSlots,
+            BS = GAME_INFO.inventory.bagSlots;
+          const inv = document.getElementById("inv"),
+            bag = document.getElementById("bag");
+          const hot = [],
+            hand2 = [],
+            store = [];
+          let pend = -1;
+          const label = (i, num) => {
+            const it = ui.inv[i];
+            return (
+              (it
+                ? '<img src="' +
+                  ICONS[it.id] +
+                  '">' +
+                  (it.qty > 1 ? "<b>" + it.qty + "</b>" : "")
+                : "") + (num ? "<i>" + (i + 1) + "</i>" : "")
+            );
+          };
+          const render = () => {
+            hot.forEach((b, i) => {
+              b.innerHTML = label(i, true);
+              b.classList.toggle("on", i === ui.sel);
+            });
+            hand2.forEach((b, i) => {
+              b.innerHTML = label(i, true);
+              b.classList.toggle("pend", i === pend);
+            });
+            store.forEach((b, i) => {
+              b.innerHTML = label(HS + i, false);
+              b.classList.toggle("pend", HS + i === pend);
+            });
+          };
+          const tapBag = (i) => {
+            if (pend < 0) {
+              if (ui.inv[i]) pend = i;
+            } else {
+              if (pend !== i)
+                [ui.inv[pend], ui.inv[i]] = [ui.inv[i], ui.inv[pend]];
+              pend = -1;
+            }
+            render();
+          };
+          const add = (parent, list, i, fn) => {
+            const b = document.createElement("button");
+            b.className = "slot";
+            b.onpointerdown = (e) => {
+              e.preventDefault();
+              fn(i);
+            };
+            parent.appendChild(b);
+            list.push(b);
+          };
+          for (let i = 0; i < HS; i++) {
+            add(inv, hot, i, (j) => ui.select(j));
+            add(document.getElementById("bhand"), hand2, i, tapBag);
+          }
+          for (let i = 0; i < BS; i++)
+            add(document.getElementById("bstore"), store, HS + i, tapBag);
+          const bb = document.createElement("button");
+          bb.className = "slot bagbtn";
+          bb.innerHTML = '<img src="' + ICONS.bag + '">';
+          bb.onpointerdown = (e) => {
+            e.preventDefault();
+            bag.classList.toggle("open");
+            pend = -1;
+            render();
+          };
+          inv.appendChild(bb);
+          document.getElementById("bx").onpointerdown = (e) => {
+            e.preventDefault();
+            bag.classList.remove("open");
+            pend = -1;
+            render();
+          };
+          ui.select = (i) => {
+            ui.sel = ui.sel === i ? -1 : i;
+            render();
+          };
+          ui.render = render;
+          ui.give = (id, name) => {
+            const s = ui.inv.find((x) => x && x.id === id);
+            if (s) s.qty = (s.qty || 1) + 1;
+            else {
+              const free = ui.inv
+                .map((x, k) => (x ? -1 : k))
+                .filter((k) => k >= 0)
+                .sort((a, b) => (b >= HS) - (a >= HS) || a - b)[0];
+              if (free === void 0) return false;
+              ui.inv[free] = { id, name, qty: 1 };
+            }
+            render();
+            return true;
+          };
+          ui.select(0);
+        }
+
+        // js/ui/actionButton.js
+        function initActionButton() {
+          document.getElementById("act").onpointerdown = (e) => {
+            e.preventDefault();
+            ui.onAction && ui.onAction();
+          };
+        }
+
+        // js/main.js
+        initHud();
+        initJoystick();
+        initInventory();
+        initActionButton();
+        new Phaser.Game({
+          type: Phaser.AUTO,
+          parent: "game",
+          backgroundColor: "#3f7a2c",
+          pixelArt: true,
+          roundPixels: true,
+          scale: {
+            mode: Phaser.Scale.RESIZE,
+            width: window.innerWidth,
+            height: window.innerHeight,
+          },
+          physics: { default: "arcade", arcade: { debug: false } },
+          scene: MainScene,
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+:root {
+  color-scheme: dark;
+  --bg: #1b2a1b;
+  --hud: rgba(0, 0, 0, 0.55);
+  --fg: #fff;
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: system-ui, sans-serif;
+}
+#game {
+  position: fixed;
+  inset: 0;
+}
+.hud {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+  background: var(--hud);
+  color: var(--fg);
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 0;
+}
+#ver {
+  left: 8px;
+}
+#dbg {
+  right: 8px;
+}

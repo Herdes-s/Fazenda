@@ -1,0 +1,92 @@
+#inv {
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+}
+.slot {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 22px;
+  padding: 0;
+  color: #fff;
+  touch-action: manipulation;
+}
+.slot i {
+  position: absolute;
+  left: 3px;
+  top: 1px;
+  font: 10px system-ui;
+  font-style: normal;
+  opacity: 0.7;
+}
+.slot.on {
+  border-color: #ffd54a;
+  background: rgba(255, 213, 74, 0.3);
+  transform: translateY(-4px);
+}
+.slot.bagbtn {
+  margin-left: 4px;
+  border-style: dashed;
+}
+.slot.pend {
+  border-color: #6cf;
+  background: rgba(100, 200, 255, 0.3);
+}
+#bag {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: calc(50% - 24px);
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  background: rgba(20, 20, 20, 0.93);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  padding: 10px;
+  color: #fff;
+  font-size: 12px;
+}
+#bag.open {
+  display: block;
+}
+.bt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#bx {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 16px;
+}
+.bl {
+  opacity: 0.7;
+  margin: 6px 0 4px;
+}
+.bg {
+  display: grid;
+  grid-template-columns: repeat(5, 42px);
+  gap: 6px;
+}
+.slot img {
+  width: 28px;
+  height: 28px;
+  image-rendering: pixelated;
+  display: block;
+  margin: auto;
+}
+.slot b {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font: bold 10px system-ui;
+  color: #fff;
+  text-shadow: 0 0 2px #000;
+}

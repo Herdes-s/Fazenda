@@ -1,0 +1,41 @@
+# Roça Viva
+
+RPG de fazenda top-down em pixel art (tiles de 32px), feito com Phaser 3. Roda no navegador e pode virar PWA ou APK (Capacitor).
+
+## Rodar
+
+Os módulos ES e os PNGs exigem servidor HTTP (não abre com duplo clique):
+
+    npx serve .          # ou: python3 -m http.server
+
+## Estrutura
+
+    index.html           marcação (HUD, joystick, inventário, mochila)
+    css/                 base · controls · inventory · overlays
+    assets/              imagens PNG (edite aqui a arte do jogo)
+      tiles/             grass0-2, road, tilled, fence_h, fence_v (32x32)
+      sprites/           player (96x96: 3 colunas x 3 linhas), chicken/chicken2 (64x16), cow/cow2 (128x32)
+      icons/             um PNG 16x16 por item (usado no jogo e na mochila)
+    js/
+      main.js            entrada: inicia a UI e o Phaser
+      data/              gameInfo (versão, mundo, itens, animais, changelog) · assets (manifesto das imagens)
+      core/              utils (constantes, rng) · state (joystick e inventário)
+      systems/           animations · world · player · animals · hand · farming · camera
+      ui/                hud · joystick · inventory · actionButton · debug
+      scenes/            PreloadScene (carrega PNGs) · MainScene (monta e atualiza os sistemas)
+    tools/
+      sprites/           desenhos em código (arte-base original)
+      export-sprites.mjs gera os PNGs de assets/ a partir de tools/sprites (só na primeira vez!)
+      build-single.mjs   gera dist/roca-viva.html (arquivo único, PNGs embutidos)
+
+## Trocar a arte
+
+Substitua o PNG mantendo o nome e o tamanho (ex.: `assets/tiles/road.png` 32x32). Para um novo item/tile, adicione o arquivo e registre em `js/data/assets.js`.
+
+## Versões
+
+O histórico fica em `GAME_INFO.changelog` (js/data/gameInfo.js). Atualize `version` e o changelog a cada versão.
+
+## Deploy (Vercel)
+
+Projeto estático: framework "Other", sem build, diretório raiz. Para um arquivo só: `npm i && npm run build:single` e publique `dist/`.
