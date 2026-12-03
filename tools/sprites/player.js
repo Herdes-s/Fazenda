@@ -1,24 +1,78 @@
-/* Sprite do player (3 direções x 3 frames). */
-export function drawPlayer(c, ox, oy, dir, f) {
-  const r = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(ox + x, oy + y, w, h); };
-  const s = f === 1 ? 1 : f === 2 ? -1 : 0;
-  const skin = '#f1c9a0', shirt = '#d9534f', pants = '#3b66b0', boot = '#4a2f1a', hair = '#5b3a1e', straw = '#e3c26b';
-  r(9, 27, 14, 3, 'rgba(0,0,0,.28)');
-  if (dir === 'side') {
-    r(14 + s * 2, 22, 4, 6, '#2f538f'); r(14 - s * 2, 22, 4, 6, pants);
-    r(14 + s * 2, 27, 5, 2, boot); r(14 - s * 2, 27, 5, 2, boot);
-    r(12, 13, 9, 10, shirt); r(12, 18, 9, 5, pants);
-    r(14 - s * 2, 14, 4, 7, '#c0443f'); r(14 - s * 2, 20, 4, 2, skin);
-    r(11, 5, 10, 8, skin); r(10, 6, 5, 5, hair); r(19, 8, 2, 2, '#222');
-  } else {
-    r(12, 22, 4, 6 - (s > 0 ? 1 : 0), pants); r(17, 22, 4, 6 - (s < 0 ? 1 : 0), pants);
-    r(12, 27 - (s > 0 ? 1 : 0), 4, 2, boot); r(17, 27 - (s < 0 ? 1 : 0), 4, 2, boot);
-    r(11, 13, 10, 10, shirt); r(12, 18, 8, 5, pants);
-    r(8, 14 + (s > 0 ? 1 : 0), 3, 7, shirt); r(21, 14 + (s < 0 ? 1 : 0), 3, 7, shirt);
-    r(8, 20 + (s > 0 ? 1 : 0), 3, 2, skin); r(21, 20 + (s < 0 ? 1 : 0), 3, 2, skin);
-    r(11, 5, 10, 8, skin);
-    if (dir === 'down') { r(10, 6, 2, 4, hair); r(20, 6, 2, 4, hair); r(13, 9, 2, 2, '#222'); r(18, 9, 2, 2, '#222'); }
-    else { r(11, 5, 10, 7, hair); }
+/* Ícones pixel art 16x16 (fonte para tools/export-sprites.mjs). */
+export function drawIcon(c, id) {
+  const R = (x, y, w, h, k) => {
+    c.fillStyle = k;
+    c.fillRect(x, y, w, h);
+  };
+  const handle = (x0, y0, n) => {
+    for (let i = 0; i < n; i++) {
+      R(x0 + i, y0 - i, 2, 1, "#8a5a2b");
+      R(x0 + i, y0 - i + 1, 1, 1, "#6e4a22");
+    }
+  };
+  const G = "#aab4bd",
+    L = "#e3e9ee",
+    D = "#6c7782";
+  if (id === "pickaxe") {
+    handle(2, 14, 11);
+    R(6, 2, 9, 2, G);
+    R(5, 3, 2, 4, G);
+    R(14, 3, 2, 4, G);
+    R(7, 2, 6, 1, L);
+    R(5, 6, 1, 1, D);
+    R(15, 6, 1, 1, D);
+  } else if (id === "axe") {
+    handle(2, 14, 11);
+    R(7, 3, 7, 5, G);
+    R(13, 2, 2, 7, L);
+    R(7, 3, 1, 5, D);
+    R(8, 7, 5, 1, D);
+  } else if (id === "hoe") {
+    handle(2, 14, 11);
+    R(8, 1, 7, 2, G);
+    R(8, 1, 2, 6, G);
+    R(9, 1, 5, 1, L);
+    R(8, 6, 2, 1, D);
+  } else if (id === "shovel") {
+    handle(5, 11, 8);
+    R(1, 10, 6, 5, G);
+    R(2, 10, 4, 1, L);
+    R(2, 14, 4, 1, D);
+    R(11, 2, 5, 2, "#8a5a2b");
+  } else if (id === "watering") {
+    R(2, 5, 6, 1, "#2f6aa8");
+    R(2, 5, 1, 5, "#2f6aa8");
+    R(3, 7, 8, 7, "#4a8fd9");
+    R(3, 7, 8, 1, "#8fc4f5");
+    R(3, 13, 8, 1, "#2f6aa8");
+    R(11, 10, 2, 1, "#4a8fd9");
+    R(12, 9, 2, 1, "#4a8fd9");
+    R(13, 7, 2, 2, "#4a8fd9");
+    R(14, 5, 2, 3, "#2f6aa8");
+    R(15, 9, 1, 1, "#8fc4f5");
+  } else if (id === "corn_seed") {
+    R(3, 2, 10, 13, "#efe2b0");
+    R(3, 2, 10, 2, "#c9a85c");
+    R(5, 9, 2, 4, "#4a9a3a");
+    R(9, 9, 2, 4, "#4a9a3a");
+    R(6, 5, 4, 7, "#f2c230");
+    R(7, 6, 1, 1, "#d89a10");
+    R(9, 8, 1, 1, "#d89a10");
+    R(7, 10, 1, 1, "#d89a10");
+  } else if (id === "manure") {
+    R(4, 12, 8, 2, "#4a2f17");
+    R(4, 10, 8, 3, "#6b4423");
+    R(5, 7, 6, 3, "#6b4423");
+    R(6, 5, 4, 3, "#7a5230");
+    R(7, 3, 2, 2, "#7a5230");
+    R(6, 6, 1, 1, "#946a40");
+    R(5, 9, 1, 1, "#946a40");
+  } else if (id === "bag") {
+    R(6, 1, 4, 2, "#7a3a1f");
+    R(3, 3, 10, 12, "#b5532f");
+    R(3, 3, 10, 5, "#d0693a");
+    R(7, 6, 2, 3, "#e3c26b");
+    R(4, 10, 3, 4, "#8f3f20");
+    R(9, 10, 3, 4, "#8f3f20");
   }
-  r(11, 0, 10, 4, straw); r(8, 4, 16, 2, straw); r(11, 3, 10, 1, '#b5532f');
 }

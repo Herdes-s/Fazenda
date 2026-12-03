@@ -1,4 +1,5 @@
 /* Roça Viva — ponto de entrada. */
+import { PreloadScene } from "./scenes/PreloadScene.js";
 import { MainScene } from "./scenes/MainScene.js";
 import { initHud } from "./ui/hud.js";
 import { initJoystick } from "./ui/joystick.js";
@@ -23,5 +24,5 @@ new Phaser.Game({
     height: window.innerHeight,
   },
   physics: { default: "arcade", arcade: { debug: false } },
-  scene: MainScene,
+  scene: [PreloadScene, MainScene],
 });

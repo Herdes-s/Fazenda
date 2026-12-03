@@ -1,94 +1,135 @@
 /* Roça Viva — informações do jogo (versão, mundo, tiles, player, itens, animais, changelog). */
 export const GAME_INFO = {
-  name: 'Roça Viva',
-  version: '0.6.0',
-  engine: 'Phaser 3.80.1',
+  name: "Roça Viva",
+  version: "0.6.0",
+  engine: "Phaser 3.80.1",
   tileSize: 32,
-  perspective: 'top-down',
-  orientation: 'landscape',
-  controls: { mobile: 'Joystick (esquerda), inventário (centro), botão de ação (direita)', desktop: 'WASD/setas, 1-5 seleciona item, Espaço ou E = ação' },
+  perspective: "top-down",
+  orientation: "landscape",
+  controls: {
+    mobile: "Joystick (esquerda), inventário (centro), botão de ação (direita)",
+    desktop: "WASD/setas, 1-5 seleciona item, Espaço ou E = ação",
+  },
   inventory: {
-    handSlots: 5, bagSlots: 10,                  // slots 1-5 = mãos; mochila guarda +10
-    items: [                                     // itens iniciais nas mãos
-      { id: 'pickaxe',  name: 'Picareta', icon: '⛏️' },
-      { id: 'axe',      name: 'Machado',  icon: '🪓' },
-      { id: 'watering', name: 'Regador',  icon: '💧' },
-      { id: 'corn_seed', name: 'Semente de milho', icon: '🌽' },
-      { id: 'hoe',      name: 'Enxada',   icon: '🪏' }
-    ]
+    handSlots: 5,
+    bagSlots: 10, // slots 1-5 = mãos; mochila guarda +10
+    items: [
+      // itens iniciais nas mãos
+      { id: "pickaxe", name: "Picareta", icon: "⛏️" },
+      { id: "axe", name: "Machado", icon: "🪓" },
+      { id: "watering", name: "Regador", icon: "💧" },
+      { id: "corn_seed", name: "Semente de milho", icon: "🌽" },
+      { id: "hoe", name: "Enxada", icon: "🪏" },
+    ],
   },
   player: {
-    speed: 90,                                   // px/s
+    speed: 90, // px/s
     frame: { w: 32, h: 32 },
     hitbox: { w: 14, h: 10, offsetX: 9, offsetY: 20 }, // só os pés colidem
-    directions: ['down', 'side', 'up'],          // side é espelhado para esquerda
-    framesPerDirection: 3                        // 0 parado, 1 e 2 caminhada
+    directions: ["down", "side", "up"], // side é espelhado para esquerda
+    framesPerDirection: 3, // 0 parado, 1 e 2 caminhada
   },
   tiles: {
-    grass:   { variants: 3, solid: false },
-    road:    { solid: false },
-    tilled:  { solid: false, from: 'grass', tool: 'hoe' },
+    grass: { variants: 3, solid: false },
+    road: { solid: false },
+    tilled: { solid: false, from: "grass", tool: "hoe" },
     fence_h: { solid: true, hitbox: { w: 32, h: 14, offsetY: 9 } },
-    fence_v: { solid: true, hitbox: { w: 12, h: 32, offsetX: 10 } }
+    fence_v: { solid: true, hitbox: { w: 12, h: 32, offsetX: 10 } },
   },
   world: {
-    cols: 40, rows: 30,                          // em tiles
+    cols: 40,
+    rows: 30, // em tiles
     spawn: { x: 20, y: 12 },
-    roads:  [ { x: 0, y: 14, w: 40, h: 2 }, { x: 19, y: 0, w: 2, h: 30 } ],
+    roads: [
+      { x: 0, y: 14, w: 40, h: 2 },
+      { x: 19, y: 0, w: 2, h: 30 },
+    ],
     // linhas de cerca em tiles: [x1, y1, x2, y2]
     fences: [
-      [4, 4, 13, 4], [4, 4, 4, 10], [13, 4, 13, 10], [4, 10, 7, 10], [10, 10, 13, 10],     // curral 1 (portão em x=8..9)
-      [26, 18, 35, 18], [26, 18, 26, 25], [35, 18, 35, 25], [26, 25, 29, 25], [32, 25, 35, 25]               // curral 2 (portão em x=30..31)
-    ]
+      [4, 4, 13, 4],
+      [4, 4, 4, 10],
+      [13, 4, 13, 10],
+      [4, 10, 7, 10],
+      [10, 10, 13, 10], // curral 1 (portão em x=8..9)
+      [26, 18, 35, 18],
+      [26, 18, 26, 25],
+      [35, 18, 35, 25],
+      [26, 25, 29, 25],
+      [32, 25, 35, 25], // curral 2 (portão em x=30..31)
+    ],
   },
-  startBag: [{ id: 'shovel', name: 'Pá' }],   // itens iniciais na mochila
+  startBag: [{ id: "shovel", name: "Pá" }], // itens iniciais na mochila
   animals: {
-    speed: { chicken: 20, cow: 14 },             // px/s ao andar
-    states: ['idle', 'walk', 'eat', 'poop'],     // depois de comer, 40% de chance de fazer cocô
+    speed: { chicken: 20, cow: 14 }, // px/s ao andar
+    states: ["idle", "walk", "eat", "poop"], // depois de comer, 40% de chance de fazer cocô
     list: [
-      { kind: 'chicken', tex: 'chicken',  x: 6,  y: 6 },
-      { kind: 'chicken', tex: 'chicken2', x: 10, y: 8 },
-      { kind: 'cow',     tex: 'cow',      x: 29, y: 21 },
-      { kind: 'cow',     tex: 'cow2',     x: 32, y: 22 }
-    ]
+      { kind: "chicken", tex: "chicken", x: 6, y: 6 },
+      { kind: "chicken", tex: "chicken2", x: 10, y: 8 },
+      { kind: "cow", tex: "cow", x: 29, y: 21 },
+      { kind: "cow", tex: "cow2", x: 32, y: 22 },
+    ],
   },
   changelog: [
-    { version: '0.6.0', date: '2026-12-02', added: [
-      'Sprites e ícones agora são PNG na pasta assets/ (tiles/, sprites/, icons/), carregados por scenes/PreloadScene.js',
-      'Manifesto de imagens em js/data/assets.js; animações em systems/animations.js',
-      'Os desenhos em código viraram fonte em tools/sprites; npm run export:sprites regenera os PNGs'
-    ] },
-    { version: '0.5.0', date: '2026-12-02', added: [
-      'Projeto componentizado: index.html, css/ (4 arquivos) e js/ em módulos ES (data, core, sprites, systems, ui, scenes)',
-      'Jogo batizado de Roça Viva',
-      'Build opcional em arquivo único (tools/build-single.mjs)'
-    ] },
-    { version: '0.4.0', date: '2026-12-01', added: [
-      'Ícones de todos os itens e da mochila em pixel art (drawIcon); o campo icon dos itens é legado',
-      'Novo item: Pá (começa na mochila). Coleta o cocô à frente do player e vira o item Esterco (empilha)',
-      '2 galinhas e 2 vacas com IA: andam, param, comem e fazem cocô; colidem com cercas e com o player',
-      'Curral 2 ganhou portão (x=30..31)'
-    ] },
-    { version: '0.3.0', date: '2026-12-01', added: [
-      '6º slot do inventário abre a mochila: 5 slots da mão + 10 para guardar (toque em um item e depois em outro slot para trocar)',
-      'Novo item: Enxada; “Sementes” virou “Semente de milho”',
-      'Enxada transforma a grama à frente do player em terra arada (cerca e estrada não aram)',
-      'Contorno branco mostra o tile alvo da ação'
-    ] },
-    { version: '0.2.0', date: '2026-12-01', added: [
-      'Jogo em modo horizontal (aviso para girar o celular)',
-      'Faixa inferior: joystick, inventário de 5 espaços e botão redondo de ação',
-      'Seleção de item no inventário; item aparece na mão do player',
-      'Botão de ação (por enquanto só mostra "Usou <item>"); atalhos 1-5 e Espaço/E no teclado'
-    ] },
-    { version: '0.1.0', date: '2026-12-01', added: [
-      'Base do projeto com Phaser, mundo plano de 40x30 tiles (32px)',
-      'Joystick virtual (touch) e teclado (WASD/setas)',
-      'Player com sprite 32x32, 3 direções e animação de caminhada',
-      'Colisão: hitbox nos pés do player contra cercas',
-      'Tiles: grama (3 variações), estrada, cerca horizontal e vertical',
-      'Botão de debug para exibir hitboxes',
-      'Ordenação de profundidade (player passa atrás/na frente da cerca)'
-    ] }
-  ]
+    {
+      version: "0.6.0",
+      date: "2026-12-02",
+      added: [
+        "Sprites e ícones agora são PNG na pasta assets/ (tiles/, sprites/, icons/), carregados por scenes/PreloadScene.js",
+        "Manifesto de imagens em js/data/assets.js; animações em systems/animations.js",
+        "Os desenhos em código viraram fonte em tools/sprites; npm run export:sprites regenera os PNGs",
+      ],
+    },
+    {
+      version: "0.5.0",
+      date: "2026-12-02",
+      added: [
+        "Projeto componentizado: index.html, css/ (4 arquivos) e js/ em módulos ES (data, core, sprites, systems, ui, scenes)",
+        "Jogo batizado de Roça Viva",
+        "Build opcional em arquivo único (tools/build-single.mjs)",
+      ],
+    },
+    {
+      version: "0.4.0",
+      date: "2026-12-01",
+      added: [
+        "Ícones de todos os itens e da mochila em pixel art (drawIcon); o campo icon dos itens é legado",
+        "Novo item: Pá (começa na mochila). Coleta o cocô à frente do player e vira o item Esterco (empilha)",
+        "2 galinhas e 2 vacas com IA: andam, param, comem e fazem cocô; colidem com cercas e com o player",
+        "Curral 2 ganhou portão (x=30..31)",
+      ],
+    },
+    {
+      version: "0.3.0",
+      date: "2026-12-01",
+      added: [
+        "6º slot do inventário abre a mochila: 5 slots da mão + 10 para guardar (toque em um item e depois em outro slot para trocar)",
+        "Novo item: Enxada; “Sementes” virou “Semente de milho”",
+        "Enxada transforma a grama à frente do player em terra arada (cerca e estrada não aram)",
+        "Contorno branco mostra o tile alvo da ação",
+      ],
+    },
+    {
+      version: "0.2.0",
+      date: "2026-12-01",
+      added: [
+        "Jogo em modo horizontal (aviso para girar o celular)",
+        "Faixa inferior: joystick, inventário de 5 espaços e botão redondo de ação",
+        "Seleção de item no inventário; item aparece na mão do player",
+        'Botão de ação (por enquanto só mostra "Usou <item>"); atalhos 1-5 e Espaço/E no teclado',
+      ],
+    },
+    {
+      version: "0.1.0",
+      date: "2026-12-01",
+      added: [
+        "Base do projeto com Phaser, mundo plano de 40x30 tiles (32px)",
+        "Joystick virtual (touch) e teclado (WASD/setas)",
+        "Player com sprite 32x32, 3 direções e animação de caminhada",
+        "Colisão: hitbox nos pés do player contra cercas",
+        "Tiles: grama (3 variações), estrada, cerca horizontal e vertical",
+        "Botão de debug para exibir hitboxes",
+        "Ordenação de profundidade (player passa atrás/na frente da cerca)",
+      ],
+    },
+  ],
 };

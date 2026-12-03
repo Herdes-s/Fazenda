@@ -1,14 +1,60 @@
-/* Ícones pixel art 16x16 (fonte para tools/export-sprites.mjs). */
-export function drawIcon(c, id) {
-  const R = (x, y, w, h, k) => { c.fillStyle = k; c.fillRect(x, y, w, h); };
-  const handle = (x0, y0, n) => { for (let i = 0; i < n; i++) { R(x0 + i, y0 - i, 2, 1, '#8a5a2b'); R(x0 + i, y0 - i + 1, 1, 1, '#6e4a22'); } };
-  const G = '#aab4bd', L = '#e3e9ee', D = '#6c7782';
-  if (id === 'pickaxe') { handle(2, 14, 11); R(6, 2, 9, 2, G); R(5, 3, 2, 4, G); R(14, 3, 2, 4, G); R(7, 2, 6, 1, L); R(5, 6, 1, 1, D); R(15, 6, 1, 1, D); }
-  else if (id === 'axe') { handle(2, 14, 11); R(7, 3, 7, 5, G); R(13, 2, 2, 7, L); R(7, 3, 1, 5, D); R(8, 7, 5, 1, D); }
-  else if (id === 'hoe') { handle(2, 14, 11); R(8, 1, 7, 2, G); R(8, 1, 2, 6, G); R(9, 1, 5, 1, L); R(8, 6, 2, 1, D); }
-  else if (id === 'shovel') { handle(5, 11, 8); R(1, 10, 6, 5, G); R(2, 10, 4, 1, L); R(2, 14, 4, 1, D); R(11, 2, 5, 2, '#8a5a2b'); }
-  else if (id === 'watering') { R(2, 5, 6, 1, '#2f6aa8'); R(2, 5, 1, 5, '#2f6aa8'); R(3, 7, 8, 7, '#4a8fd9'); R(3, 7, 8, 1, '#8fc4f5'); R(3, 13, 8, 1, '#2f6aa8'); R(11, 10, 2, 1, '#4a8fd9'); R(12, 9, 2, 1, '#4a8fd9'); R(13, 7, 2, 2, '#4a8fd9'); R(14, 5, 2, 3, '#2f6aa8'); R(15, 9, 1, 1, '#8fc4f5'); }
-  else if (id === 'corn_seed') { R(3, 2, 10, 13, '#efe2b0'); R(3, 2, 10, 2, '#c9a85c'); R(5, 9, 2, 4, '#4a9a3a'); R(9, 9, 2, 4, '#4a9a3a'); R(6, 5, 4, 7, '#f2c230'); R(7, 6, 1, 1, '#d89a10'); R(9, 8, 1, 1, '#d89a10'); R(7, 10, 1, 1, '#d89a10'); }
-  else if (id === 'manure') { R(4, 12, 8, 2, '#4a2f17'); R(4, 10, 8, 3, '#6b4423'); R(5, 7, 6, 3, '#6b4423'); R(6, 5, 4, 3, '#7a5230'); R(7, 3, 2, 2, '#7a5230'); R(6, 6, 1, 1, '#946a40'); R(5, 9, 1, 1, '#946a40'); }
-  else if (id === 'bag') { R(6, 1, 4, 2, '#7a3a1f'); R(3, 3, 10, 12, '#b5532f'); R(3, 3, 10, 5, '#d0693a'); R(7, 6, 2, 3, '#e3c26b'); R(4, 10, 3, 4, '#8f3f20'); R(9, 10, 3, 4, '#8f3f20'); }
+/* Sprites de galinha (16x16) e vaca (32x32): frames 0 parado, 1-2 andando, 3 comendo. */
+export function drawChicken(c, ox, f, col) {
+  const R = (x, y, w, h, k) => {
+    c.fillStyle = k;
+    c.fillRect(ox + x, y, w, h);
+  };
+  const eat = f === 3,
+    s = f === 1 ? 1 : f === 2 ? -1 : 0,
+    or = "#e8a020",
+    red = "#d33";
+  R(4, 14, 9, 1, "rgba(0,0,0,.25)");
+  R(5 + s, 11, 1, 3, or);
+  R(8 - s, 11, 1, 3, or);
+  R(3, 6, 8, 6, col);
+  R(1, 4, 3, 5, col);
+  R(1, 4, 1, 5, "rgba(0,0,0,.15)");
+  R(5, 8, 4, 3, "rgba(0,0,0,.15)");
+  if (!eat) {
+    R(10, 3, 4, 4, col);
+    R(11, 2, 2, 1, red);
+    R(14, 5, 2, 1, or);
+    R(12, 4, 1, 1, "#111");
+    R(13, 7, 1, 1, red);
+  } else {
+    R(10, 8, 4, 4, col);
+    R(11, 7, 2, 1, red);
+    R(13, 12, 1, 2, or);
+    R(12, 9, 1, 1, "#111");
+  }
+}
+export function drawCow(c, ox, f, spot) {
+  const R = (x, y, w, h, k) => {
+    c.fillStyle = k;
+    c.fillRect(ox + x, y, w, h);
+  };
+  const eat = f === 3,
+    s = f === 1 ? 1 : f === 2 ? -1 : 0,
+    W = "#f4f0e8",
+    Sh = "#d9d4c8",
+    pink = "#e8a0a0";
+  R(5, 27, 24, 2, "rgba(0,0,0,.25)");
+  [8, 12, 19, 23].forEach((x, i) => {
+    const up = (i % 2 === 0 ? s : -s) > 0 ? 1 : 0;
+    R(x, 19, 3, 7 - up, W);
+    R(x, 25 - up, 3, 2, "#3a2a20");
+  });
+  R(5, 9, 20, 11, W);
+  R(5, 17, 20, 3, Sh);
+  R(8, 10, 6, 5, spot);
+  R(17, 12, 5, 5, spot);
+  R(3, 10, 2, 9, spot);
+  R(14, 19, 5, 2, pink);
+  const hy = eat ? 16 : 7;
+  R(22, 9, 4, hy - 4, W);
+  R(24, hy, 8, 8, W);
+  R(28, hy + 4, 4, 4, pink);
+  R(27, hy + 2, 1, 2, "#111");
+  R(25, hy - 2, 2, 3, "#e8d9a8");
+  R(23, hy + 1, 2, 2, spot);
 }
