@@ -1,24 +1,25 @@
 /* Roça Viva — informações do jogo (versão, mundo, tiles, player, itens, animais, changelog). */
 export const GAME_INFO = {
   name: "Roça Viva",
-  version: "0.6.0",
+  version: "0.7.0",
   engine: "Phaser 3.80.1",
   tileSize: 32,
   perspective: "top-down",
   orientation: "landscape",
   controls: {
     mobile: "Joystick (esquerda), inventário (centro), botão de ação (direita)",
-    desktop: "WASD/setas, 1-5 seleciona item, Espaço ou E = ação",
+    desktop:
+      "WASD/setas, 1-5 seleciona item, Espaço ou E = ação, F = pegar do chão, Q = soltar 1 item",
   },
   inventory: {
     handSlots: 5,
     bagSlots: 10, // slots 1-5 = mãos; mochila guarda +10
     items: [
       // itens iniciais nas mãos
-      { id: "pickaxe", name: "Picareta", icon: "⛏️" },
+      { id: "pickaxe", name: "Picareta" },
       { id: "axe", name: "Machado", icon: "🪓" },
       { id: "watering", name: "Regador", icon: "💧" },
-      { id: "corn_seed", name: "Semente de milho", icon: "🌽" },
+      { id: "corn_seed", name: "Semente de milho", qty: 10 },
       { id: "hoe", name: "Enxada", icon: "🪏" },
     ],
   },
@@ -58,6 +59,16 @@ export const GAME_INFO = {
       [32, 25, 35, 25], // curral 2 (portão em x=30..31)
     ],
   },
+  items: {
+    // catálogo: nome e tamanho máximo da pilha (itens acumuláveis têm maxStack > 1)
+    pickaxe: { name: "Picareta", maxStack: 1 },
+    axe: { name: "Machado", maxStack: 1 },
+    watering: { name: "Regador", maxStack: 1 },
+    hoe: { name: "Enxada", maxStack: 1 },
+    shovel: { name: "Pá", maxStack: 1 },
+    corn_seed: { name: "Semente de milho", maxStack: 99 },
+    manure: { name: "Esterco", maxStack: 99 },
+  },
   startBag: [{ id: "shovel", name: "Pá" }], // itens iniciais na mochila
   animals: {
     speed: { chicken: 20, cow: 14 }, // px/s ao andar
@@ -70,6 +81,17 @@ export const GAME_INFO = {
     ],
   },
   changelog: [
+    {
+      version: "0.7.0",
+      date: "2026-12-02",
+      added: [
+        "Arrastar itens no inventário (dedo ou mouse): move, junta pilhas iguais e troca de lugar",
+        "Segurar uma pilha acumulável divide ao meio; soltar a metade em outro slot ou fora do inventário",
+        "Arrastar para fora do inventário joga o item no chão (tecla Q solta 1 da mão)",
+        "Botão Pegar (tecla F) coleta os itens do chão ao alcance",
+        "Catálogo de itens com tamanho de pilha; semente de milho começa com 10 unidades",
+      ],
+    },
     {
       version: "0.6.0",
       date: "2026-12-02",

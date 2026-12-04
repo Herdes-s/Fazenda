@@ -8,6 +8,12 @@ Os módulos ES e os PNGs exigem servidor HTTP (não abre com duplo clique):
 
     npx serve .          # ou: python3 -m http.server
 
+## Controles
+
+- Mobile: joystick, inventário, botão Ação e botão Pegar.
+- PC: WASD/setas, 1-5 escolhe o item, Espaço ou E = ação, F = pegar do chão, Q = soltar 1 item.
+- Inventário: arraste um item para mover ou juntar pilhas; segure uma pilha para dividir ao meio; arraste para fora para jogar no chão.
+
 ## Estrutura
 
     index.html           marcação (HUD, joystick, inventário, mochila)
@@ -19,8 +25,8 @@ Os módulos ES e os PNGs exigem servidor HTTP (não abre com duplo clique):
     js/
       main.js            entrada: inicia a UI e o Phaser
       data/              gameInfo (versão, mundo, itens, animais, changelog) · assets (manifesto das imagens)
-      core/              utils (constantes, rng) · state (joystick e inventário)
-      systems/           animations · world · player · animals · hand · farming · camera
+      core/              utils (constantes, rng) · state (joystick e inventário) · inventory (empilhar, dividir, mover)
+      systems/           animations · world · player · animals · hand · farming · drops · toast · camera
       ui/                hud · joystick · inventory · actionButton · debug
       scenes/            PreloadScene (carrega PNGs) · MainScene (monta e atualiza os sistemas)
     tools/

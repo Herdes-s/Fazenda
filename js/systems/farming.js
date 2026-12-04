@@ -2,6 +2,7 @@
 import { T, facing } from "../core/utils.js";
 import { ui } from "../core/state.js";
 import { Hand } from "./hand.js";
+import { say } from "./toast.js";
 
 export class Farming {
   constructor(scene, player, world, animals) {
@@ -44,29 +45,13 @@ export class Farming {
       b.center.y + d[1] * 14,
     );
     if (i < 0) return "Nada para coletar";
-    if (!ui.give("manure", "Esterco")) return "Mochila cheia";
+    if (!ui.give("manure", 1)) return "Mochila cheia";
     this.animals.removePoop(i);
     return "+1 Esterco";
   }
 
   say(msg) {
-    const t = this.scene.add
-      .text(this.p.x, this.p.y - 26, msg, {
-        fontSize: "9px",
-        color: "#fff",
-        backgroundColor: "rgba(0,0,0,.55)",
-        padding: { x: 3, y: 1 },
-        resolution: 2,
-      })
-      .setOrigin(0.5)
-      .setDepth(1e5);
-    this.scene.tweens.add({
-      targets: t,
-      y: t.y - 14,
-      alpha: 0,
-      duration: 700,
-      onComplete: () => t.destroy(),
-    });
+    say(this.scene, this.p, msg);
   }
 
   act() {
