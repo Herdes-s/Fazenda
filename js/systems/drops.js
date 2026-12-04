@@ -11,7 +11,10 @@ export class Drops {
     this.scene = scene;
     this.p = player;
     this.list = [];
-    ui.dropToWorld = (id, qty) => this.dropFromPlayer(id, qty);
+    ui.dropToWorld = (id, qty) => {
+      this.dropFromPlayer(id, qty);
+      return true;
+    }; // true = o item saiu do inventário
     ui.pickup = () => this.pickup();
     scene.input.keyboard.on("keydown", (e) => {
       if (e.code === "KeyF") this.pickup();
