@@ -1,28 +1,45 @@
-/* Relógio do jogo: 5 min reais = 12 h de jogo (1 dia = 10 min reais, 144x). Estado em clock (core/state.js). */
+/* Relógio do jogo: 5 min reais = 12 h de jogo (1 dia = 10 min reais, 144x). Estado em clock (core/state.js).
+   Ao virar o dia sorteia o clima novo; a cada passo atualiza a água do solo. */
 import { GAME_INFO } from "../data/gameInfo.js";
 import { clock } from "./state.js";
+import { rollWeather, stepSoil } from "./weather.js";
 
 const DAY = 1440; // minutos em um dia
 
-/** Avança o relógio; dtMs é o tempo real desde o último quadro. */
-export function tick(dtMs) {
-  const T = GAME_INFO.time;
-  clock.minutes +=
-    (Math.min(dtMs, 250) / 1000) * T.gameMinutesPerRealSecond * clock.speed;
-  while (clock.minutes >= DAY) {
-    clock.minutes -= DAY;
-    clock.day++;
+/** Avança o relógio em minutos de jogo (em passos de até 30 min, sem atravessar a meia-noite). */
+function advance(min) {
+  while (min > 0) {
+    const step = Math.min(min, 30, DAY - clock.minutes);
+    stepSoil(clock.minutes, step);
+    clock.minutes += step;
+    min -= step;
+    if (clock.minutes >= DAY - 1e-9) {
+      clock.minutes = 0;
+      clock.day++;
+      rollWeather(clock.day);
+    }
   }
+}
+
+/** Avança pelo tempo real decorrido (dtMs) na velocidade atual. */
+export function tick(dtMs) {
+  advance(
+    (Math.min(dtMs, 250) / 1000) *
+      GAME_INFO.time.gameMinutesPerRealSecond *
+      clock.speed,
+  );
 }
 
 export function setSpeed(n) {
   if (GAME_INFO.time.speeds.includes(n)) clock.speed = n;
 }
 
-/** Dormir: pula para a próxima manhã (wakeHour) e volta à velocidade normal. */
+/** Dormir: avança até a próxima manhã (wakeHour), com clima e solo evoluindo, e volta à velocidade normal. */
 export function sleep() {
   const wake = GAME_INFO.time.wakeHour * 60;
-  if (clock.minutes >= wake) clock.day++;
+  advance(
+    clock.minutes >= wake ? DAY - clock.minutes + wake : wake - clock.minutes,
+  );
   clock.minutes = wake;
   clock.speed = 1;
 }

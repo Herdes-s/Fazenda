@@ -14,6 +14,23 @@ export const clock = {
   speed: 1,
 };
 
+/** Clima do dia atual (sorteado por core/weather.js) e água no solo em mm. */
+export const weather = {
+  day: 0,
+  rainy: false,
+  dryLeft: 0,
+  heatLeft: 0,
+  mm: 0,
+  startH: 0,
+  durH: 1,
+  tmin: 20,
+  tmax: 30,
+  cloud: 0.1,
+  kind: "ensolarado",
+  event: "",
+  soilWater: 20,
+};
+
 /** Inventário: slots 0-4 = mãos, 5-14 = mochila. Cada slot é null ou { id, name, qty }. sel = slot da mão em uso (-1 = nenhum). */
 export const ui = {
   sel: -1,

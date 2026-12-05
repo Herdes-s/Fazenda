@@ -1,7 +1,7 @@
 /* Roça Viva — informações do jogo (versão, mundo, tiles, player, itens, animais, changelog). */
 export const GAME_INFO = {
   name: "Roça Viva",
-  version: "0.8.0",
+  version: "0.9.0",
   engine: "Phaser 3.80.1",
   tileSize: 32,
   perspective: "top-down",
@@ -76,6 +76,35 @@ export const GAME_INFO = {
     wakeHour: 6, // começa e acorda às 06:00
     speeds: [1, 5, 20],
   },
+  climate: {
+    // valores ILUSTRATIVOS (Brasil central, exemplo do documento de design): validar com INMET e definir a região
+    region: "Brasil central (exemplo ilustrativo; região a definir)",
+    seed: 20261204,
+    startMonth: 10,
+    startDay: 1, // Dia 1 = 1 de outubro, começo das chuvas
+    soilMax: 60, // água máxima no solo (mm); o excesso escoa
+    // por mês (jan a dez): temperaturas médias (°C) e chance de chover amanhã se hoje foi seco / chuvoso (cadeia de Markov)
+    months: [
+      { tmin: 20, tmax: 30, pWetAfterDry: 0.28, pWetAfterWet: 0.6 }, // jan
+      { tmin: 20, tmax: 31, pWetAfterDry: 0.28, pWetAfterWet: 0.6 }, // fev
+      { tmin: 20, tmax: 31, pWetAfterDry: 0.24, pWetAfterWet: 0.58 }, // mar
+      { tmin: 19, tmax: 31, pWetAfterDry: 0.12, pWetAfterWet: 0.4 }, // abr
+      { tmin: 16, tmax: 30, pWetAfterDry: 0.06, pWetAfterWet: 0.35 }, // mai
+      { tmin: 14, tmax: 29, pWetAfterDry: 0.02, pWetAfterWet: 0.25 }, // jun
+      { tmin: 14, tmax: 30, pWetAfterDry: 0.02, pWetAfterWet: 0.25 }, // jul
+      { tmin: 16, tmax: 32, pWetAfterDry: 0.03, pWetAfterWet: 0.28 }, // ago
+      { tmin: 19, tmax: 33, pWetAfterDry: 0.1, pWetAfterWet: 0.4 }, // set
+      { tmin: 20, tmax: 32, pWetAfterDry: 0.18, pWetAfterWet: 0.48 }, // out
+      { tmin: 20, tmax: 31, pWetAfterDry: 0.28, pWetAfterWet: 0.6 }, // nov
+      { tmin: 20, tmax: 30, pWetAfterDry: 0.3, pWetAfterWet: 0.62 }, // dez
+    ],
+    events: {
+      // months: 0 = jan ... 11 = dez; chance por dia
+      veranico: { months: [10, 11, 0, 1, 2], chance: 0.01 }, // 7 a 21 dias sem chuva na estação chuvosa
+      geada: { months: [5, 6, 7], chance: 0.02 }, // mínima de 1 a 3 °C
+      ondaDeCalor: { months: [8, 9], chance: 0.03 }, // 3 a 5 dias, +5 °C
+    },
+  },
   startBag: [{ id: "shovel", name: "Pá" }], // itens iniciais na mochila
   animals: {
     speed: { chicken: 20, cow: 14 }, // px/s ao andar
@@ -88,6 +117,19 @@ export const GAME_INFO = {
     ],
   },
   changelog: [
+    {
+      version: "0.9.0",
+      date: "2026-12-05",
+      added: [
+        "Clima: sorteio diário de chuva por cadeia de Markov (seco/chuvoso) com probabilidades por mês",
+        "Quantidade de chuva em mm (muita garoa, poucos temporais) e horário da chuva, mais comum à tarde",
+        "Temperaturas mínima e máxima por dia; eventos raros: veranico, geada e onda de calor",
+        "Efeitos: chuva animada, céu mais escuro com nuvens e terra arada mais escura quando o solo está úmido",
+        "Água no solo (mm): chuva entra, calor evapora; dormir também deixa o clima e o solo evoluírem",
+        "HUD do clima (data, céu, temperaturas, mm) e calendário do jogo (Dia 1 = 1 de outubro)",
+        "Valores de clima são ilustrativos (Brasil central) até a região ser definida",
+      ],
+    },
     {
       version: "0.8.0",
       date: "2026-12-04",

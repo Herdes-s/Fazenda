@@ -2,6 +2,7 @@
 import { clock } from "../core/state.js";
 import { setSpeed, sleep, timeText } from "../core/clock.js";
 import { daylightColor } from "../core/daylight.js";
+import { cloudDim } from "../core/weather.js";
 
 export function initClockHud() {
   const text = document.getElementById("clk-text"),
@@ -38,7 +39,10 @@ export function initClockHud() {
     speedBtns.forEach((b) =>
       b.classList.toggle("on", +b.dataset.speed === clock.speed),
     );
-    night.style.background = daylightColor(clock.minutes / 60);
+    night.style.background = daylightColor(
+      clock.minutes / 60,
+      cloudDim(clock.minutes),
+    );
     requestAnimationFrame(frame);
   };
   frame();

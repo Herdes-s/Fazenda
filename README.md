@@ -18,10 +18,14 @@ Os módulos ES e os PNGs exigem servidor HTTP (não abre com duplo clique):
 
 5 min reais = 12 h de jogo (1 dia = 10 min reais). Velocidades x1, x5 e x20 no topo; **Dormir** pula para as 06:00 do próximo dia. Config em `GAME_INFO.time`.
 
+## Clima
+
+A cada dia o jogo sorteia chuva (cadeia de Markov seco/chuvoso por mês), quantidade em mm, horário, temperaturas e eventos raros (veranico, geada, onda de calor). Os valores em `GAME_INFO.climate` são **ilustrativos** (Brasil central) e devem ser trocados por dados do INMET da região escolhida.
+
 ## Estrutura
 
     index.html           marcação (HUD, joystick, inventário, mochila)
-    css/                 base · controls · inventory · overlays · clock
+    css/                 base · controls · inventory · overlays · clock · weather
     assets/              imagens PNG (edite aqui a arte do jogo)
       tiles/             grass0-2, road, tilled, fence_h, fence_v (32x32)
       sprites/           player (96x96: 3 colunas x 3 linhas), chicken/chicken2 (64x16), cow/cow2 (128x32)
@@ -29,9 +33,9 @@ Os módulos ES e os PNGs exigem servidor HTTP (não abre com duplo clique):
     js/
       main.js            entrada: inicia a UI e o Phaser
       data/              gameInfo (versão, mundo, itens, animais, changelog) · assets (manifesto das imagens)
-      core/              utils (constantes, rng) · state (joystick e inventário) · inventory (empilhar, dividir, mover) · clock (relógio do jogo) · daylight (cor do dia/noite)
-      systems/           animations · world · player · animals · hand · farming · drops · toast · camera
-      ui/                hud · joystick · inventory · actionButton · clockHud · debug
+      core/              utils (constantes, rng) · state (joystick e inventário) · inventory (empilhar, dividir, mover) · clock (relógio do jogo) · calendar · weather (clima e água no solo) · daylight (cor do dia/noite)
+      systems/           animations · world · player · animals · hand · farming · drops · soil · toast · camera
+      ui/                hud · joystick · inventory · actionButton · clockHud · weatherHud · rainFx · debug
       scenes/            PreloadScene (carrega PNGs) · MainScene (monta e atualiza os sistemas)
     tools/
       sprites/           desenhos em código (arte-base original)

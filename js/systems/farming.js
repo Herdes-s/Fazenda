@@ -3,6 +3,7 @@ import { T, facing } from "../core/utils.js";
 import { ui } from "../core/state.js";
 import { Hand } from "./hand.js";
 import { say } from "./toast.js";
+import { soilTint } from "./soil.js";
 
 export class Farming {
   constructor(scene, player, world, animals) {
@@ -33,7 +34,7 @@ export class Farming {
       { kind, tileImg } = this.world;
     if (kind[y] && kind[y][x] === "grass") {
       kind[y][x] = "tilled";
-      tileImg[y][x].setTexture("tilled");
+      tileImg[y][x].setTexture("tilled").setTint(soilTint());
     }
   }
 
