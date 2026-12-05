@@ -5,12 +5,14 @@ import { initHud } from "./ui/hud.js";
 import { initJoystick } from "./ui/joystick.js";
 import { initInventory } from "./ui/inventory.js";
 import { initActionButton } from "./ui/actionButton.js";
+import { initClockHud } from "./ui/clockHud.js";
 
 // UI primeiro: a cena já espera ui.select/ui.give prontos.
 initHud();
 initJoystick();
 initInventory();
 initActionButton();
+initClockHud();
 
 new Phaser.Game({
   type: Phaser.AUTO,

@@ -7,6 +7,13 @@ export const joy = { x: 0, y: 0 };
 const { inventory, startBag } = GAME_INFO;
 const norm = (it) => it && { ...it, qty: it.qty || 1 }; // cópia própria de cada pilha
 
+/** Relógio do jogo (atualizado por core/clock.js): day, minutes (0-1440) e speed (x1, x5, x20). */
+export const clock = {
+  day: 1,
+  minutes: GAME_INFO.time.startHour * 60,
+  speed: 1,
+};
+
 /** Inventário: slots 0-4 = mãos, 5-14 = mochila. Cada slot é null ou { id, name, qty }. sel = slot da mão em uso (-1 = nenhum). */
 export const ui = {
   sel: -1,

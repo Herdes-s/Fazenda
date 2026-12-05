@@ -1,7 +1,7 @@
 /* Roça Viva — informações do jogo (versão, mundo, tiles, player, itens, animais, changelog). */
 export const GAME_INFO = {
   name: "Roça Viva",
-  version: "0.7.0",
+  version: "0.8.0",
   engine: "Phaser 3.80.1",
   tileSize: 32,
   perspective: "top-down",
@@ -69,6 +69,13 @@ export const GAME_INFO = {
     corn_seed: { name: "Semente de milho", maxStack: 99 },
     manure: { name: "Esterco", maxStack: 99 },
   },
+  time: {
+    // relógio do jogo (ver documento de design: Tempo, Solo e Clima)
+    gameMinutesPerRealSecond: 2.4, // 5 min reais = 12 h de jogo -> 1 dia = 10 min reais (144x)
+    startHour: 6,
+    wakeHour: 6, // começa e acorda às 06:00
+    speeds: [1, 5, 20],
+  },
   startBag: [{ id: "shovel", name: "Pá" }], // itens iniciais na mochila
   animals: {
     speed: { chicken: 20, cow: 14 }, // px/s ao andar
@@ -81,6 +88,16 @@ export const GAME_INFO = {
     ],
   },
   changelog: [
+    {
+      version: "0.8.0",
+      date: "2026-12-04",
+      added: [
+        "Relógio do jogo: 5 min reais = 12 h de jogo (1 dia = 10 min reais); começa no Dia 1 às 06:00",
+        "Controle de velocidade x1, x5 e x20 no topo da tela",
+        "Botão Dormir: escurece a tela e pula para as 06:00 do próximo dia",
+        "Ciclo dia/noite: a cor da tela acompanha a hora (amanhecer, dia, entardecer, noite)",
+      ],
+    },
     {
       version: "0.7.0",
       date: "2026-12-02",

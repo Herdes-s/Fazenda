@@ -4,6 +4,7 @@ import { createPlayer, updatePlayer } from "../systems/player.js";
 import { Animals } from "../systems/animals.js";
 import { Farming } from "../systems/farming.js";
 import { Drops } from "../systems/drops.js";
+import { tick } from "../core/clock.js";
 import { setupCamera } from "../systems/camera.js";
 import { setupDebug } from "../ui/debug.js";
 
@@ -23,6 +24,7 @@ export class MainScene extends Phaser.Scene {
   }
 
   update(_, dt) {
+    tick(dt);
     this.animals.update(dt);
     updatePlayer(this.player);
     this.farming.update();

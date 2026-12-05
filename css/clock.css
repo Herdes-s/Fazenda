@@ -1,0 +1,42 @@
+#night {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #fff;
+  mix-blend-mode: multiply;
+}
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+#fade.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+#clock {
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+#clock button {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  font-size: 11px;
+  padding: 2px 6px;
+  touch-action: manipulation;
+}
+#clock button.on {
+  background: #ffd54a;
+  color: #222;
+  border-color: #ffd54a;
+}
