@@ -1,0 +1,72 @@
+#soil {
+  display: none;
+  position: fixed;
+  left: 50%;
+  top: calc(50% - 10px);
+  transform: translate(-50%, -50%);
+  z-index: 7;
+  width: min(580px, 92vw);
+  max-height: 78vh;
+  overflow: auto;
+  background: rgba(20, 20, 20, 0.95);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 14px;
+  padding: 10px;
+  color: #fff;
+  font-size: 12px;
+}
+#soil.open {
+  display: block;
+}
+.sh {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+#soil-x {
+  background: none;
+  border: 0;
+  color: #fff;
+  font-size: 16px;
+}
+.srows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 14px;
+}
+.srow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.srow span {
+  flex: 1;
+  opacity: 0.8;
+}
+.lv {
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  color: #111;
+}
+.lv.low {
+  background: #f0a030;
+}
+.lv.ok {
+  background: #6cc070;
+}
+.lv.high {
+  background: #e0605a;
+}
+.snotes {
+  margin-top: 8px;
+}
+.snotes ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+.snotes li {
+  margin-bottom: 3px;
+}

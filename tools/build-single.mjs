@@ -23,7 +23,15 @@ const assets = Object.fromEntries(
     ]),
 );
 
-const css = ["base", "controls", "inventory", "overlays", "clock", "weather"]
+const css = [
+  "base",
+  "controls",
+  "inventory",
+  "overlays",
+  "clock",
+  "weather",
+  "soil",
+]
   .map((f) => readFileSync(`css/${f}.css`, "utf8"))
   .join("\n");
 const out = await build({

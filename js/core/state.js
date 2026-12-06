@@ -31,12 +31,16 @@ export const weather = {
   soilWater: 20,
 };
 
+/** Parcelas de terra arada ("x,y" -> química do solo, ver core/soilChem.js). */
+export const plots = new Map();
+
 /** Inventário: slots 0-4 = mãos, 5-14 = mochila. Cada slot é null ou { id, name, qty }. sel = slot da mão em uso (-1 = nenhum). */
 export const ui = {
   sel: -1,
   onAction: null, // definido por systems/farming.js
   dropToWorld: null, // (id, qty) => joga o item no chão; definido por systems/drops.js
   pickup: null, // () => pega itens do chão perto do player; definido por systems/drops.js
+  showSoil: null, // (análise) => abre o painel; definido por ui/soilPanel.js
   select: null, // definidos por ui/inventory.js
   render: null,
   give: null, // (id, qty) => quantas unidades couberam

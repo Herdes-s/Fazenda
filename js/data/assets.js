@@ -17,6 +17,11 @@ export const ICON_IDS = [
   "corn_seed",
   "manure",
   "bag",
+  "soil_kit",
+  "lime",
+  "urea",
+  "ssp",
+  "kcl",
 ]; // assets/icons/<id>.png
 
 /** Spritesheets (frames em grade, numerados da esquerda para a direita, de cima para baixo). */

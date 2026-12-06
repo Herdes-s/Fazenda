@@ -8,6 +8,7 @@ import { initActionButton } from "./ui/actionButton.js";
 import { initClockHud } from "./ui/clockHud.js";
 import { initWeatherHud } from "./ui/weatherHud.js";
 import { initRainFx } from "./ui/rainFx.js";
+import { initSoilPanel } from "./ui/soilPanel.js";
 import { initWeather } from "./core/weather.js";
 
 // UI primeiro: a cena já espera ui.select/ui.give prontos.
@@ -19,6 +20,7 @@ initActionButton();
 initClockHud();
 initWeatherHud();
 initRainFx();
+initSoilPanel();
 
 new Phaser.Game({
   type: Phaser.AUTO,

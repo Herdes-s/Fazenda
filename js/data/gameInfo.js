@@ -1,7 +1,7 @@
 /* Roça Viva — informações do jogo (versão, mundo, tiles, player, itens, animais, changelog). */
 export const GAME_INFO = {
   name: "Roça Viva",
-  version: "0.9.0",
+  version: "0.10.0",
   engine: "Phaser 3.80.1",
   tileSize: 32,
   perspective: "top-down",
@@ -68,6 +68,11 @@ export const GAME_INFO = {
     shovel: { name: "Pá", maxStack: 1 },
     corn_seed: { name: "Semente de milho", maxStack: 99 },
     manure: { name: "Esterco", maxStack: 99 },
+    soil_kit: { name: "Kit de análise de solo", maxStack: 1 },
+    lime: { name: "Calcário (25 kg)", maxStack: 99 },
+    urea: { name: "Ureia (2,5 kg)", maxStack: 99 },
+    ssp: { name: "Superfosfato simples (4 kg)", maxStack: 99 },
+    kcl: { name: "Cloreto de potássio (1,5 kg)", maxStack: 99 },
   },
   time: {
     // relógio do jogo (ver documento de design: Tempo, Solo e Clima)
@@ -105,7 +110,185 @@ export const GAME_INFO = {
       ondaDeCalor: { months: [8, 9], chance: 0.03 }, // 3 a 5 dias, +5 °C
     },
   },
-  startBag: [{ id: "shovel", name: "Pá" }], // itens iniciais na mochila
+  mode: "aprendizado", // 'aprendizado' (níveis e diagnóstico) | 'realista' (só os números)
+  soil: {
+    // química do solo por parcela de terra arada. Valores ILUSTRATIVOS (Cerrado, solo ácido): validar com Embrapa
+    seed: 777,
+    plotAreaM2: 100, // 1 tile = 100 m² (10 x 10 m)
+    targetV: 60, // V% alvo da calagem (pH ~6,2)
+    initial: {
+      Ca: 1.5,
+      Mg: 0.5,
+      K: 70,
+      N: 15,
+      P: 3,
+      S: 4,
+      B: 0.25,
+      Zn: 1.2,
+      MO: 2.4,
+      CTC: 7.5,
+      CE: 0.2,
+      compaction: 0.3,
+    }, // Ca/Mg/CTC em cmolc/dm³; K, N, P, S, B, Zn em mg/dm³; MO em %
+    inputs: {
+      // efeito de 1 unidade aplicada em 1 parcela
+      lime: { kg: 25, prnt: 80, caShare: 0.7 }, // calcário dolomítico: ~2,5 t/ha, +2,0 cmolc de bases, reage em ~30 dias
+      urea: { N: 30, CE: 0.15 }, // 2,5 kg (~250 kg/ha)
+      ssp: { P: 8, S: 4, Ca: 0.3 }, // 4 kg
+      kcl: { K: 30, CE: 0.2 }, // 1,5 kg
+      manure: { N: 12, P: 2, K: 10, Ca: 0.1, MO: 0.15, CE: 0.05 }, // 50 kg
+    },
+    params: [
+      // ok = faixa adequada [mín, máx]; low/high = explicação mostrada no modo aprendizado
+      {
+        key: "pH",
+        label: "pH (água)",
+        unit: "",
+        dec: 1,
+        ok: [6, 6.5],
+        low: "o pH controla a disponibilidade de todos os nutrientes. Aplique calcário.",
+        high: "o pH alto bloqueia o ferro e outros micronutrientes.",
+      },
+      {
+        key: "Al",
+        label: "Alumínio tóxico",
+        unit: "cmolc",
+        dec: 2,
+        ok: [0, 0.3],
+        high: "trava o crescimento das raízes; a calagem neutraliza.",
+      },
+      {
+        key: "CTC",
+        label: "CTC",
+        unit: "cmolc",
+        dec: 1,
+        ok: [6, 15],
+        low: "o solo segura pouco nutriente; matéria orgânica e argila aumentam a CTC.",
+      },
+      {
+        key: "V",
+        label: "V% (sat. por bases)",
+        unit: "%",
+        dec: 0,
+        ok: [50, 70],
+        low: "a CTC está ocupada por acidez e não por nutrientes. O calcário eleva o V%.",
+        high: "saturação excessiva; evite mais calcário.",
+      },
+      {
+        key: "MO",
+        label: "Matéria orgânica",
+        unit: "%",
+        dec: 1,
+        ok: [2, 4],
+        low: "libera pouco nitrogênio e a estrutura é ruim. Esterco e adubação verde ajudam.",
+      },
+      {
+        key: "CE",
+        label: "Salinidade (CE)",
+        unit: "dS/m",
+        dec: 2,
+        ok: [0, 0.8],
+        high: "sais em excesso prejudicam as raízes (adubo demais). A chuva lava os sais.",
+      },
+      {
+        key: "N",
+        label: "Nitrogênio (N)",
+        unit: "mg/dm³",
+        dec: 0,
+        ok: [20, 40],
+        low: "folhas velhas amarelas por igual e crescimento lento. Fontes: ureia, esterco, adubação verde.",
+        high: "muita folha e pouco fruto, plantas que tombam e mais pragas.",
+      },
+      {
+        key: "P",
+        label: "Fósforo (P)",
+        unit: "mg/dm³",
+        dec: 1,
+        ok: [8, 20],
+        low: "raiz fraca e floração atrasada. Em solo tropical o P fica preso na argila. Fontes: superfosfato, esterco.",
+        high: "bloqueia zinco e ferro.",
+      },
+      {
+        key: "K",
+        label: "Potássio (K)",
+        unit: "mg/dm³",
+        dec: 0,
+        ok: [60, 120],
+        low: "bordas queimadas nas folhas velhas e frutos pequenos. Fonte: cloreto de potássio.",
+        high: "bloqueia a absorção de Mg e Ca.",
+      },
+      {
+        key: "Ca",
+        label: "Cálcio (Ca)",
+        unit: "cmolc",
+        dec: 1,
+        ok: [2, 4],
+        low: "folhas novas deformadas e podridão apical no tomate. Fontes: calcário, gesso.",
+        high: "sobe o pH e bloqueia Mg e K.",
+      },
+      {
+        key: "Mg",
+        label: "Magnésio (Mg)",
+        unit: "cmolc",
+        dec: 1,
+        ok: [0.8, 1.5],
+        low: "folhas velhas amarelas com as nervuras verdes. Fonte: calcário dolomítico.",
+        high: "compete com K e Ca.",
+      },
+      {
+        key: "S",
+        label: "Enxofre (S)",
+        unit: "mg/dm³",
+        dec: 0,
+        ok: [5, 10],
+        low: "folhas novas amarelas (parece falta de N, mas nas folhas novas). Fontes: gesso, superfosfato simples.",
+      },
+      {
+        key: "B",
+        label: "Boro (B)",
+        unit: "mg/dm³",
+        dec: 2,
+        ok: [0.2, 0.6],
+        low: "brotos mortos e frutos rachados.",
+        high: "o boro em excesso queima a planta.",
+      },
+      {
+        key: "Zn",
+        label: "Zinco (Zn)",
+        unit: "mg/dm³",
+        dec: 1,
+        ok: [1, 2.2],
+        low: "folhas pequenas com faixas claras.",
+        high: "excesso de zinco é tóxico.",
+      },
+      {
+        key: "agua",
+        label: "Água no solo",
+        unit: "mm",
+        dec: 0,
+        ok: [12, 45],
+        low: "solo seco: aguarde a chuva ou irrigue.",
+        high: "solo encharcado: as raízes podem apodrecer.",
+      },
+      {
+        key: "compaction",
+        label: "Compactação",
+        unit: "%",
+        dec: 0,
+        ok: [0, 40],
+        high: "as raízes têm dificuldade de crescer; revolva a terra com a enxada.",
+      },
+    ],
+  },
+  startBag: [
+    // itens iniciais na mochila
+    { id: "shovel", name: "Pá" },
+    { id: "soil_kit", name: "Kit de análise de solo" },
+    { id: "lime", name: "Calcário (25 kg)", qty: 6 },
+    { id: "urea", name: "Ureia (2,5 kg)", qty: 4 },
+    { id: "ssp", name: "Superfosfato simples (4 kg)", qty: 4 },
+    { id: "kcl", name: "Cloreto de potássio (1,5 kg)", qty: 4 },
+  ],
   animals: {
     speed: { chicken: 20, cow: 14 }, // px/s ao andar
     states: ["idle", "walk", "eat", "poop"], // depois de comer, 40% de chance de fazer cocô
@@ -117,6 +300,18 @@ export const GAME_INFO = {
     ],
   },
   changelog: [
+    {
+      version: "0.10.0",
+      date: "2026-12-05",
+      added: [
+        "Química do solo por parcela: cada tile arado guarda pH, alumínio, CTC, V%, matéria orgânica, salinidade, N, P, K, Ca, Mg, S, B, Zn, água e compactação",
+        "Kit de análise de solo: usado em terra arada abre o painel com o nível de cada valor e o diagnóstico (modo aprendizado)",
+        "Calagem: diagnóstico calcula a dose de calcário pelo método da saturação por bases; o calcário reage em cerca de 30 dias",
+        "Novos itens: Calcário, Ureia, Superfosfato simples e Cloreto de potássio; o Esterco agora também aduba a terra arada",
+        "O solo muda com o tempo: matéria orgânica libera N, chuva forte lava N e K, temporal causa erosão e a chuva lava os sais",
+        "Enxada em terra arada revolve o solo e reduz a compactação; GAME_INFO.mode alterna aprendizado e realista",
+      ],
+    },
     {
       version: "0.9.0",
       date: "2026-12-05",

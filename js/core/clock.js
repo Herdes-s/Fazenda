@@ -3,6 +3,7 @@
 import { GAME_INFO } from "../data/gameInfo.js";
 import { clock } from "./state.js";
 import { rollWeather, stepSoil } from "./weather.js";
+import { soilDaily } from "./soilChem.js";
 
 const DAY = 1440; // minutos em um dia
 
@@ -14,10 +15,11 @@ function advance(min) {
     clock.minutes += step;
     min -= step;
     if (clock.minutes >= DAY - 1e-9) {
+      soilDaily();
       clock.minutes = 0;
       clock.day++;
       rollWeather(clock.day);
-    }
+    } // o solo usa o tempo do dia que acabou
   }
 }
 
